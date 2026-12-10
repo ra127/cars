@@ -1,0 +1,59 @@
+# Cars
+
+A weekly list of the best-value **7-seat SUVs under 1.3 million Kč** for sale in Czechia, new or used.
+
+The page has two tabs, each a top 10 with at most 2 cars per brand:
+
+- **Your brands**: only Volvo, Mazda, Toyota, Chery, Lexus and BMW (dream models: Volvo XC90, Mazda CX-80, Toyota Highlander, Chery Tiggo 8).
+- **My picks**: the best value of any brand.
+
+Each tile has a photo, a ↗ link to the ad, the price and mileage, a **value score from 0 to 100** on a colour scale (Great / Good / Fair / Poor value), how many of your wishes the car ticks, the brand's reliability out of 10, a **New** label or the date it was listed, and one or two lines on why.
+
+Site: https://ra127.github.io/cars/ (locked with the same passphrase as the [2027 investments dashboard](https://github.com/ra127/2027)).
+
+Information only, not financial advice.
+
+## How it runs
+
+```
+ Monday 06:00 UTC (GitHub Actions, free)          .github/workflows/weekly.yml
+        │
+        ▼
+ crawler/crawl.py ──reads──► Sauto.cz public ad search (7+ seats, SUV, under the price cap)
+        │         ──reads──► Sauto.cz ad details (equipment, 4x4, real seat count) for the best ~430
+        │         ──saves──► a small copy of the first photo of each top car
+        │
+        │  crawler/sources.py   talks to Sauto
+        │  crawler/score.py     market price model, wish list, reliability scale → value score
+        ▼
+ out/report.json  (plain, never committed)
+        │
+        ▼
+ tools/build.py ── encrypts with docs/keys.json (public key) ──► docs/data.enc.json
+        │
+        ▼
+ bot commits docs/data.enc.json + state/seen.json to main
+        │
+        ▼
+ GitHub Pages serves docs/ ──► docs/index.html asks for the passphrase,
+                               unlocks the private key in keys.json, decrypts in the browser
+```
+
+| Part | Where | What it does |
+|---|---|---|
+| Schedule | `.github/workflows/weekly.yml` | Runs every Monday at 06:00 UTC (07:00 Prague in winter), or on demand from the Actions tab ("Run workflow"). The price cap is the last number on the crawl line. |
+| Fetcher | `crawler/sources.py` | Sauto's public JSON search (the same one its website uses), one request at a time with a pause. Sauto carries most dealers' stock, AAA Auto included. Photo copies are small (640 px) and live only inside the encrypted report. |
+| Scoring | `crawler/score.py` | Value score = price vs market (40) + wish list (30) + brand reliability (20) + age and km (10). The market model learns each model's usual price for its age and mileage from all ads that week. Your brands, wish list, reliability scale and limits (2016 or newer, under 200,000 km) are at the top of the file. |
+| Memory | `state/seen.json` | Hashed ad ids with the date each was first seen, so "New" works week to week. No prices or details. |
+| Lock | `tools/build.py`, `docs/crypto.js`, `docs/keys.json` | Same scheme as the 2027 dashboard: each week a fresh AES key encrypts the report and is wrapped with an RSA public key. Only the passphrase unlocks the private key, so the weekly run needs no secret. |
+| Site | `docs/` | Plain HTML and JS on GitHub Pages (Settings → Pages → branch `main`, folder `/docs`). |
+
+**What Claude does:** Claude wrote and maintains the crawler, the scoring rules and the site, and researched the reliability scale (Consumer Reports 2026 brand ranking, TÜV Report 2026). The weekly run itself is plain GitHub Actions with no AI step; the judgments come from the rules in `crawler/score.py`. To change what counts as a good car, edit that file or ask Claude.
+
+## Run it by hand
+
+```
+pip install cryptography numpy
+python3 crawler/crawl.py out state/seen.json 1300000   # prints both top 10s
+python3 tools/build.py out docs                        # writes docs/data.enc.json
+```
