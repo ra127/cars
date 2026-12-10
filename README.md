@@ -2,12 +2,12 @@
 
 A weekly list of the best-value **7-seat SUVs under 1.3 million Kč** for sale in Czechia, new or used.
 
-The page has two tabs, each a top 10 with at most 2 cars per brand:
+The page has two lists, each a top 10 with at most 2 cars per brand:
 
-- **Your brands**: only Volvo, Mazda, Toyota, Chery, Lexus and BMW (dream models: Volvo XC90, Mazda CX-80, Toyota Highlander, Chery Tiggo 8).
-- **My picks**: the best value of any brand.
+- **Rabah top 10**: only Volvo, Mazda, Toyota, Chery, Lexus and BMW (dream models: Volvo XC90, Mazda CX-80, Toyota Highlander, Chery Tiggo 8).
+- **Claude top 10**: the best value of any brand, Rabah's brands included.
 
-Each tile has a photo, a ↗ link to the ad, the price and mileage, a **value score from 0 to 100** on a colour scale (Great / Good / Fair / Poor value), how many of your wishes the car ticks, the brand's reliability out of 10, a **New** label or the date it was listed, and one or two lines on why.
+Each tile has a photo, a ↗ link to the ad, the price and mileage, a **value score from 0 to 100** on a colour scale (Fantastic / Great / Good / Fair / Poor value), how many of your wishes the car ticks, the brand's reliability out of 10, a **New** label or the date it was listed, and one or two lines on why.
 
 Site: https://ra127.github.io/cars/ (locked with the same passphrase as the [2027 investments dashboard](https://github.com/ra127/2027)).
 

@@ -38,7 +38,7 @@
 <div class="brand"><img src="icon.svg" alt="">Cars</div>
 <div class="topbtns"><button id="theme" class="ghost" type="button">Dark</button><button id="lock" class="ghost" type="button">Lock</button></div>
 </div>
-<nav class="jump" aria-label="Sections"><a href="#top" class="on">Overview</a><a href="#list">Top 10</a><a href="#how">How it's judged</a></nav>
+<nav class="jump" aria-label="Sections"><a href="#top" class="on">Overview</a><a href="#yours">Rabah top 10</a><a href="#mine">Claude top 10</a><a href="#how">How it's judged</a></nav>
 </div>
 </header>
 <div class="wrap">
@@ -49,20 +49,24 @@
 <p class="note" id="errs"></p>
 </section>
 
-<section class="card" id="list">
-<div class="tabs" role="tablist">
-<button type="button" role="tab" id="t-yours" aria-selected="true">Your brands</button>
-<button type="button" role="tab" id="t-mine" aria-selected="false">My picks (any brand)</button>
-</div>
-<p class="sub2" id="tab-note"></p>
-<div class="list" id="top-list" style="margin-top:14px"></div>
-<details><summary><b>More cars</b></summary><div class="scroll"><table class="stack others"><thead><tr><th>Car</th><th class="n">Price</th><th class="n">Km</th><th>Value</th><th>Listed</th></tr></thead><tbody id="more"></tbody></table></div></details>
+<section class="card" id="yours">
+<div class="sec-head"><div><p class="eyebrow">Your brands only</p><h2>Rabah top 10</h2></div></div>
+<p class="sub2" id="yours-note">Volvo, Mazda, Toyota, Chery, Lexus and BMW, best value first, at most 2 per brand.</p>
+<div class="list" id="yours-list" style="margin-top:14px"></div>
+<details><summary><b>More cars</b></summary><div class="scroll"><table class="stack others"><thead><tr><th>Car</th><th class="n">Price</th><th class="n">Km</th><th>Value</th><th>Listed</th></tr></thead><tbody id="yours-more"></tbody></table></div></details>
+</section>
+
+<section class="card" id="mine">
+<div class="sec-head"><div><p class="eyebrow">Any brand</p><h2>Claude top 10</h2></div></div>
+<p class="sub2" id="mine-note">The best value of every brand, yours included, at most 2 per brand.</p>
+<div class="list" id="mine-list" style="margin-top:14px"></div>
+<details><summary><b>More cars</b></summary><div class="scroll"><table class="stack others"><thead><tr><th>Car</th><th class="n">Price</th><th class="n">Km</th><th>Value</th><th>Listed</th></tr></thead><tbody id="mine-more"></tbody></table></div></details>
 </section>
 
 <section class="card" id="how">
 <div class="sec-head"><div><p class="eyebrow">Method</p><h2>How it's judged</h2></div></div>
 <p class="sub"><b>Value score, 0 to 100</b> = price vs market (up to 40) + your wish list (30) + brand reliability (20) + age and mileage (10).</p>
-<div class="legend"><span class="v-great">72+ Great value</span><span class="v-good">62 to 71 Good value</span><span class="v-fair">52 to 61 Fair value</span><span class="v-poor">under 52 Poor value</span></div>
+<div class="legend"><span class="v-fant">82+ Fantastic value</span><span class="v-great">72 to 81 Great value</span><span class="v-good">62 to 71 Good value</span><span class="v-fair">52 to 61 Fair value</span><span class="v-poor">under 52 Poor value</span></div>
 <ul class="sub">
 <li><b>Price vs market:</b> every 7-seat SUV ad on Sauto this week teaches a simple model what each model sells for at a given age and mileage. 20% under that usual price scores full marks, the usual price scores half. Over 35% under is suspicious (damage, import, finance-only price), so those cars are kept out of the top 10.</li>
 <li><b>Your wish list:</b> read from the equipment listed in each ad. Dealers don't always list everything, so a missing tick can mean "not mentioned". Remote heating counts a parking heater or the car's phone app. "3 separate 2nd-row seats" and "Quiet cabin" come from what each model is known for (XC90, Peugeot 5008, Audi Q7 and Renault Espace have three separate seats).</li>
@@ -84,22 +88,24 @@ const num = n => Math.round(n).toLocaleString('cs-CZ');
 const czk = n => n == null ? '?' : num(n) + ' Kč';
 const fmtDate = s => s ? new Date(s + 'T12:00').toLocaleDateString('en-GB', {day: 'numeric', month: 'short', year: 'numeric'}) : '';
 const listed = r => r.new ? el('span', {class: 'pill s-new'}, 'New') : el('span', {class: 'muted'}, r.published ? 'Listed ' + fmtDate(r.published) : 'Seen since ' + fmtDate(r.first_seen));
-const VCLS = {'Great value': 'v-great', 'Good value': 'v-good', 'Fair value': 'v-fair', 'Poor value': 'v-poor'};
-const valuePill = r => el('span', {class: 'pill ' + VCLS[r.label]}, r.label + ' · ' + r.score);
-let D, tab = 'yours';
+const VCLS = {'Fantastic value': 'v-fant', 'Great value': 'v-great', 'Good value': 'v-good', 'Fair value': 'v-fair', 'Poor value': 'v-poor'};
+// Bands are worked out here from the score, so a change of bands shows at once.
+const band = s => s >= 82 ? 'Fantastic value' : s >= 72 ? 'Great value' : s >= 62 ? 'Good value' : s >= 52 ? 'Fair value' : 'Poor value';
+const valuePill = r => el('span', {class: 'pill ' + VCLS[band(r.score)]}, band(r.score) + ' · ' + r.score);
+let D;
 
 const ICON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const ext = r => { const a = el('a', {href: r.url, target: '_blank', rel: 'noopener', class: 'ext', 'aria-label': 'Open the ad on Sauto', title: 'Open the ad on Sauto'}); a.innerHTML = ICON; return a; };
-const FIX = "const p=this.parentNode;this.remove();const n=p.querySelectorAll('img').length;p.className=p.className.replace(/\\bn\\d\\b/,'n'+n);if(!n)p.classList.add('gone')";
+const FIX = "const p=this.parentNode;this.remove();const n=p.querySelectorAll('img').length;p.className=p.className.replace(/\\bn\\d\\b/,'n'+n);if(!n)p.classList.add('nopic')";
 const photos = r => {
   // The first photo is a copy saved in the report; the others load from the ad's photo site.
   const imgs = [r.thumb || (r.images || [])[0], ...(r.images || []).slice(1, 3)].filter(Boolean);
-  return el('a', {href: r.url, target: '_blank', rel: 'noopener', class: 'pics n' + imgs.length + (imgs.length ? '' : ' gone')},
+  return el('a', {href: r.url, target: '_blank', rel: 'noopener', class: 'pics n' + imgs.length + (imgs.length ? '' : ' nopic')},
     r.condition !== 'Used' ? el('span', {class: 'corner f-buy'}, r.condition) : null,
     ...imgs.map((u, i) => el('img', {src: u, alt: i ? '' : r.title, loading: 'lazy', referrerpolicy: 'no-referrer', onerror: FIX})));
 };
 const meter = r => el('div', {class: 'meter'},
-  el('div', {class: 'meter-top'}, el('b', {}, r.score + ' / 100'), el('span', {class: VCLS[r.label]}, r.label)),
+  el('div', {class: 'meter-top'}, el('b', {class: VCLS[band(r.score)]}, r.score + ' / 100'), el('span', {class: VCLS[band(r.score)]}, band(r.score))),
   (() => { const b = el('div', {class: 'bar', role: 'img', 'aria-label': 'Value ' + r.score + ' of 100'}), i = el('i'); i.style.left = Math.max(0, Math.min(100, r.score)) + '%'; b.append(i); return b; })(),
   el('div', {class: 'parts'}, el('span', {}, 'Price ' + r.parts.price + '/40'), el('span', {}, 'Wishes ' + r.parts.wish + '/30'), el('span', {}, 'Reliability ' + r.parts.reliability + '/20'), el('span', {}, 'Age & km ' + r.parts.condition + '/10')));
 const wishes = r => el('details', {}, el('summary', {}, r.wish.length + ' of ' + D.meta.wishes.length + ' wishes ticked'),
@@ -124,27 +130,21 @@ const moreRow = r => el('tr', {},
   el('td', {'data-l': 'Listed'}, listed(r)));
 
 function show(t) {
-  tab = t;
-  $('t-yours').setAttribute('aria-selected', t === 'yours'); $('t-mine').setAttribute('aria-selected', t === 'mine');
   const s = D[t];
-  $('tab-note').textContent = t === 'yours'
-    ? 'Only Volvo, Mazda, Toyota, Chery, Lexus and BMW, best value first. ' + (s.top.length < 10 ? 'Only ' + s.top.length + ' of these brands passed the limits this week.' : '')
-    : 'The best value of any brand, at most 2 per brand.';
-  $('top-list').replaceChildren(...s.top.map(tile));
-  $('more').replaceChildren(...s.more.map(moreRow));
+  if (t === 'yours' && s.top.length < 10) $('yours-note').textContent += ' Only ' + s.top.length + ' cars from these brands passed the limits this week.';
+  $(t + '-list').replaceChildren(...s.top.map(tile));
+  $(t + '-more').replaceChildren(...s.more.map(moreRow));
 }
-$('t-yours').addEventListener('click', () => show('yours'));
-$('t-mine').addEventListener('click', () => show('mine'));
 
 function render(d) {
   D = d; const m = d.meta;
   $('updated').textContent = 'Week of ' + fmtDate(m.updated);
   $('intro').textContent = 'SUVs with 7 seats under ' + czk(m.max_price) + ', new or used, ranked by value: a fair price for what you get, your wish list and a reliable brand. Tap a photo or the ↗ icon to open the ad.';
-  $('kpis').replaceChildren(...[[m.found, 'ads read'], [m.checked, 'checked in detail'], [m.great, 'great value'], [m.new, 'new this week']]
+  $('kpis').replaceChildren(...[[m.found, 'ads read'], [m.checked, 'checked in detail'], [m.great, 'great or fantastic'], [m.new, 'new this week']]
     .map(([v, l]) => el('div', {class: 'kpi'}, el('b', {}, String(v)), el('span', {}, l))));
   $('lim-year').textContent = m.limits.min_year; $('lim-km').textContent = num(m.limits.max_km);
   $('errs').textContent = m.errors.length ? 'Some sites could not be read this week: ' + m.errors.join('; ') : 'Source: ' + m.sources.join(', ') + '.';
-  show(tab);
+  show('yours'); show('mine');
   $('gate').hidden = true; $('app').hidden = false;
 }
 
@@ -182,7 +182,7 @@ syncTheme();
 
 const links = [...document.querySelectorAll('.jump a')];
 const spy = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id)); }), {rootMargin: '-120px 0px -60% 0px'});
-['top', 'list', 'how'].forEach(id => spy.observe($(id)));
+['top', 'yours', 'mine', 'how'].forEach(id => spy.observe($(id)));
 
 boot();
 }
