@@ -146,3 +146,6 @@ th{text-align:left;font:600 11px/1 var(--sans);letter-spacing:.1em;text-transfor
 .legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:currentColor}
 /* No photo loaded: keep the tile's shape and show a car outline instead */
 .pics.nopic{background:var(--pan2) url(icon.svg) center/72px no-repeat}
+/* Car in both top 10s */
+.item.both{border-color:#d9a441;box-shadow:0 0 0 2px #d9a441,0 0 22px 2px color-mix(in srgb,#d9a441 55%,transparent)}
+.both-tag{color:#1c1a16;background:#e8bd5f}.both-tag::before{display:none}

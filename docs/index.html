@@ -51,7 +51,7 @@
 
 <section class="card" id="yours">
 <div class="sec-head"><div><p class="eyebrow">Your brands only</p><h2>Rabah top 10</h2></div></div>
-<p class="sub2" id="yours-note">Volvo, Mazda, Toyota, Chery, Lexus and BMW, best value first, at most 2 per brand.</p>
+<p class="sub2" id="yours-note">Cars with a gold glow are in both top 10s. Volvo, Mazda, Toyota, Chery, Lexus and BMW, best value first, at most 2 per brand.</p>
 <div class="list" id="yours-list" style="margin-top:14px"></div>
 <details><summary><b>More cars</b></summary><div class="scroll"><table class="stack others"><thead><tr><th>Car</th><th class="n">Price</th><th class="n">Km</th><th>Value</th><th>Listed</th></tr></thead><tbody id="yours-more"></tbody></table></div></details>
 </section>
@@ -111,14 +111,15 @@ const meter = r => el('div', {class: 'meter'},
   el('div', {class: 'parts'}, el('span', {}, 'Price ' + r.parts.price + '/40'), el('span', {}, 'Wishes ' + r.parts.wish + '/30'), el('span', {}, 'Reliability ' + r.parts.reliability + '/20'), el('span', {}, 'Age & km ' + r.parts.condition + '/10')));
 const wishes = r => el('details', {}, el('summary', {}, r.wish.length + ' of ' + D.meta.wishes.length + ' wishes ticked'),
   el('ul', {class: 'wish'}, ...D.meta.wishes.map(w => el('li', {class: r.wish.includes(w) ? 'y' : ''}, w))));
-const tile = r => el('article', {class: 'item'},
+let BOTH = new Set();
+const tile = r => el('article', {class: 'item' + (BOTH.has(r.id) ? ' both' : '')},
   photos(r),
   el('div', {class: 'body'},
     el('h3', {}, el('span', {}, r.title), ext(r)),
     el('p', {class: 'sub2'}, r.subtitle),
     el('div', {class: 'meta'}, el('b', {}, czk(r.price)), el('span', {}, num(r.km) + ' km'), el('span', {}, r.place)),
     meter(r),
-    el('div', {class: 'tags'}, listed(r), r.dream ? el('span', {class: 'pill dream'}, 'Dream model') : null,
+    el('div', {class: 'tags'}, BOTH.has(r.id) ? el('span', {class: 'pill both-tag'}, '★ In both lists') : null, listed(r), r.dream ? el('span', {class: 'pill dream'}, 'Dream model') : null,
       el('span', {class: 'pill'}, r.drive), el('span', {class: 'pill'}, 'Reliability ' + r.reliability + '/10'),
       r.cz_car ? el('span', {class: 'pill'}, 'Czech car') : null, r.service_book ? el('span', {class: 'pill'}, 'Service book') : null),
     el('p', {class: 'why'}, r.why),
@@ -145,6 +146,8 @@ function render(d) {
     .map(([v, l]) => el('div', {class: 'kpi'}, el('b', {}, String(v)), el('span', {}, l))));
   $('lim-year').textContent = m.limits.min_year; $('lim-km').textContent = num(m.limits.max_km);
   $('errs').textContent = m.errors.length ? 'Some sites could not be read this week: ' + m.errors.join('; ') : 'Source: ' + m.sources.join(', ') + '.';
+  const mineIds = new Set(d.mine.top.map(r => r.id));
+  BOTH = new Set(d.yours.top.filter(r => mineIds.has(r.id)).map(r => r.id));
   show('yours'); show('mine');
   $('gate').hidden = true; $('app').hidden = false;
 }
