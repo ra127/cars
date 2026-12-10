@@ -51,7 +51,7 @@
 
 <section class="card" id="yours">
 <div class="sec-head"><div><p class="eyebrow">Your brands only</p><h2>Rabah top 10</h2></div></div>
-<p class="sub2" id="yours-note">Volvo, Mazda, Toyota, Chery, Lexus and BMW, best value first, at most 2 per brand.</p>
+<p class="sub2" id="yours-note">Cars with a gold glow are in both top 10s. Volvo, Mazda, Toyota, Chery, Lexus and BMW, best value first, at most 2 per brand.</p>
 <div class="list" id="yours-list" style="margin-top:14px"></div>
 <details><summary><b>More cars</b></summary><div class="scroll"><table class="stack others"><thead><tr><th>Car</th><th class="n">Price</th><th class="n">Km</th><th>Value</th><th>Listed</th></tr></thead><tbody id="yours-more"></tbody></table></div></details>
 </section>
@@ -70,6 +70,7 @@
 <ul class="sub">
 <li><b>Price vs market:</b> every 7-seat SUV ad on Sauto this week teaches a simple model what each model sells for at a given age and mileage. 20% under that usual price scores full marks, the usual price scores half. Over 35% under is suspicious (damage, import, finance-only price), so those cars are kept out of the top 10.</li>
 <li><b>Your wish list:</b> read from the equipment listed in each ad. Dealers don't always list everything, so a missing tick can mean "not mentioned". Remote heating counts a parking heater or the car's phone app. "3 separate 2nd-row seats" and "Quiet cabin" come from what each model is known for (XC90, Peugeot 5008, Audi Q7 and Renault Espace have three separate seats).</li>
+<li><b>Cabin noise:</b> from measured road tests (auto motor und sport at 130 km/h, US tests at 70 mph). <b>Whisper quiet</b>: the quietest group, about 63 to 66 dB(A) at 130 km/h: Mercedes GLS and GLE, BMW X5 and X7, Audi Q7, VW Touareg, Volvo XC90 from 2020, Toyota Highlander, Lexus. <b>Quiet cabin</b>: about 68 to 69 dB(A): older XC90, Mazda CX-80, Škoda Kodiaq, Kia Sorento, Hyundai Santa Fe and similar. Peugeot 5008 is about 70, average. Silence counts double in the wish list: Whisper quiet earns 16 points, Quiet 8.</li>
 <li><b>Reliability, 1 to 10:</b> a blend of Consumer Reports' 2026 brand ranking and Germany's TÜV Report 2026 defect rates. Toyota and Lexus 10, Mazda 8, BMW, Kia, Hyundai and Škoda 7, Volvo, VW and Audi 6, Mercedes, Peugeot and Chery 5 (Chery is too new in Europe for long-term data), Land Rover, Jeep and Dodge 3.</li>
 <li><b>Limits:</b> under the price cap, built <span id="lim-year"></span> or later, under <span id="lim-km"></span> km, really 7 seats, no crashed cars. At most 2 cars per brand in each top 10.</li>
 <li><b>New:</b> listed in the last 7 days or first seen this week.</li>
@@ -111,14 +112,15 @@ const meter = r => el('div', {class: 'meter'},
   el('div', {class: 'parts'}, el('span', {}, 'Price ' + r.parts.price + '/40'), el('span', {}, 'Wishes ' + r.parts.wish + '/30'), el('span', {}, 'Reliability ' + r.parts.reliability + '/20'), el('span', {}, 'Age & km ' + r.parts.condition + '/10')));
 const wishes = r => el('details', {}, el('summary', {}, r.wish.length + ' of ' + D.meta.wishes.length + ' wishes ticked'),
   el('ul', {class: 'wish'}, ...D.meta.wishes.map(w => el('li', {class: r.wish.includes(w) ? 'y' : ''}, w))));
-const tile = r => el('article', {class: 'item'},
+let BOTH = new Set();
+const tile = r => el('article', {class: 'item' + (BOTH.has(r.id) ? ' both' : '')},
   photos(r),
   el('div', {class: 'body'},
     el('h3', {}, el('span', {}, r.title), ext(r)),
     el('p', {class: 'sub2'}, r.subtitle),
     el('div', {class: 'meta'}, el('b', {}, czk(r.price)), el('span', {}, num(r.km) + ' km'), el('span', {}, r.place)),
     meter(r),
-    el('div', {class: 'tags'}, listed(r), r.dream ? el('span', {class: 'pill dream'}, 'Dream model') : null,
+    el('div', {class: 'tags'}, BOTH.has(r.id) ? el('span', {class: 'pill both-tag'}, '★ In both lists') : null, r.quiet ? el('span', {class: 'pill ' + (r.quiet === 'Whisper quiet' ? 'q-top' : r.quiet === 'Noisy cabin' ? 'q-bad' : 'q-ok')}, r.quiet) : null, listed(r), r.dream ? el('span', {class: 'pill dream'}, 'Dream model') : null,
       el('span', {class: 'pill'}, r.drive), el('span', {class: 'pill'}, 'Reliability ' + r.reliability + '/10'),
       r.cz_car ? el('span', {class: 'pill'}, 'Czech car') : null, r.service_book ? el('span', {class: 'pill'}, 'Service book') : null),
     el('p', {class: 'why'}, r.why),
@@ -145,6 +147,8 @@ function render(d) {
     .map(([v, l]) => el('div', {class: 'kpi'}, el('b', {}, String(v)), el('span', {}, l))));
   $('lim-year').textContent = m.limits.min_year; $('lim-km').textContent = num(m.limits.max_km);
   $('errs').textContent = m.errors.length ? 'Some sites could not be read this week: ' + m.errors.join('; ') : 'Source: ' + m.sources.join(', ') + '.';
+  const mineIds = new Set(d.mine.top.map(r => r.id));
+  BOTH = new Set(d.yours.top.filter(r => mineIds.has(r.id)).map(r => r.id));
   show('yours'); show('mine');
   $('gate').hidden = true; $('app').hidden = false;
 }
