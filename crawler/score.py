@@ -41,15 +41,34 @@ SECOND_ROW = {
     ("Volkswagen", "Tayron"): "split", ("BMW", "X7"): "split", ("BMW", "X5"): "split",
     ("Land Rover", "Discovery"): "split",
 }
-# Cabin noise from road tests: 2 quiet, 1 average, 0 noisy.
+# Cabin noise, from measured road tests: 3 Whisper quiet, 2 Quiet, 1 Average, 0 Noisy.
+# auto motor und sport, dB(A) at 130 km/h: Mercedes GLE 63, BMW X5 65, Volvo XC90 (2020+) 65,
+# Audi Q7 66, Škoda Kodiaq 68 to 70, Kia Sorento 69 to 70, Mazda CX-60 (CX-80's platform) 69,
+# old Volvo XC90 D5 69, Peugeot 5008 70. US tests at 70 mph rank Toyota Highlander and Hyundai
+# Palisade among the quietest 3-row SUVs, and Escalade, Navigator and XC90 62 to 63 dB(A).
 QUIET = {
-    "Volvo XC90": 2, "Audi Q7": 2, "Audi SQ7": 2, "Mercedes-Benz GLS": 2, "Mercedes-Benz GL": 2, "Mercedes-Benz GLE": 2,
-    "BMW X7": 2, "BMW X5": 2, "Mazda CX-80": 2, "Toyota Highlander": 2, "Land Rover Discovery": 2, "Cadillac Escalade": 2,
-    "Lincoln Navigator": 2, "Tesla Model X": 2, "Volkswagen Touareg": 2, "Hyundai Palisade": 2,
+    "Mercedes-Benz GLS": 3, "Mercedes-Benz GL": 3, "Mercedes-Benz GLE": 3, "BMW X7": 3, "BMW X5": 3,
+    "Audi Q7": 3, "Audi SQ7": 3, "Volkswagen Touareg": 3, "Cadillac Escalade": 3, "Lincoln Navigator": 3,
+    "Land Rover Range Rover": 3, "Tesla Model X": 3, "Toyota Highlander": 3, "Hyundai Palisade": 3,
+    "Volvo XC90": 2, "Mazda CX-80": 2, "Mazda CX-9": 2, "Škoda Kodiaq": 2, "Kia Sorento": 2,
+    "Volkswagen Tayron": 2, "Volkswagen Tiguan Allspace": 2, "Seat Tarraco": 2, "Hyundai Santa Fe": 2,
+    "Hyundai Grand Santa Fe": 2, "Land Rover Discovery": 2, "Dodge Durango": 2, "Ford Explorer": 2,
+    "Nissan Pathfinder": 2, "Subaru Ascent": 2, "Kia Telluride": 2, "Toyota Land Cruiser": 2,
     "Mitsubishi Outlander": 0, "Fiat Freemont": 0, "Chevrolet Captiva": 0, "SsangYong Rexton": 0, "KGM Rexton": 0,
     "Citroën C-Crosser": 0, "Peugeot 4007": 0, "Mitsubishi Pajero": 0,
 }
-QUIET.update({f"Lexus {m}": 2 for m in ("RX", "RX L", "LX", "GX", "TX")})
+QUIET.update({f"Lexus {m}": 3 for m in ("RX", "RX L", "LX", "GX", "TX")})
+QUIET_LABEL = {3: "Whisper quiet", 2: "Quiet cabin", 1: "", 0: "Noisy cabin"}
+
+
+def quiet_level(d, eq=()):
+    q = QUIET.get(f"{d['make']} {d['model']}", 1)
+    if d["make"] == "Volvo" and d["model"] == "XC90" and d["year"] >= 2020:
+        q = 3  # the updated XC90 (laminated glass, more insulation) measured 65 dB(A) at 130 km/h
+    if "Akustická skla" in eq:  # acoustic glass fitted
+        q = min(3, q + 1)
+    return q
+
 
 # Wish list: (label, points, test on the ad's equipment names). 30 points in total after scaling.
 EQ = lambda *names: (lambda eq, d: any(n in eq for n in names))
@@ -57,7 +76,7 @@ WISH = [
     ("3 separate 2nd-row seats", 10, lambda eq, d: SECOND_ROW.get((d["make"], d["model"])) == "3"),
     ("4x4", 10, lambda eq, d: d["drive"] == "4x4"),
     ("Remote heating / start by phone", 8, EQ("Nezávislé topení", "Nezávislé topení s čas. předehřívačem", "Mobilní připojení")),
-    ("Quiet cabin", 8, lambda eq, d: "Akustická skla" in eq or QUIET.get(f"{d['make']} {d['model']}", 1) == 2),
+    ("Quiet cabin", 16, lambda eq, d: {3: 1, 2: 0.5}.get(quiet_level(d, eq), 0)),
     ("Head-up display", 8, EQ("Head-up display")),
     ("Massage seats", 8, EQ("Masážní sedadla")),
     ("Ventilated seats", 8, EQ("Odvětrávání sedadel", "Ventilovaná zadní sedadla")),
@@ -164,12 +183,14 @@ def judge(d, market, eq=None, drive=None):
     have, p_wish = [], 15.0  # before the detail page is read, assume an average wish-list match
     if eq is not None:
         d["drive"] = drive
-        have = [label for label, pts, test in WISH if test(eq, d)]
-        p_wish = 30 * sum(pts for label, pts, test in WISH if label in have) / WISH_MAX
+        got = {label: pts * float(test(eq, d)) for label, pts, test in WISH}
+        have = [label for label, v in got.items() if v > 0]
+        p_wish = 30 * sum(got.values()) / WISH_MAX
     score = round(p_price + p_rel + p_cond + p_wish)
     return {
         "score": score, "label": value_label(score), "expected": round(exp, -3), "gap": round(gap, 3),
         "suspicious": suspicious, "reliability": rel, "wish": have,
+        "quiet": QUIET_LABEL[quiet_level(d, eq or ())],
         "parts": {"price": round(p_price), "wish": round(p_wish), "reliability": p_rel, "condition": round(p_cond)},
     }
 
