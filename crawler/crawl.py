@@ -106,7 +106,7 @@ for r in {id(r): r for r in mine + yours}.values():  # a small photo copy for ev
 
 summary = {
     "updated": today.isoformat(), "max_price": MAX_PRICE, "found": len(ads), "passed": len(cands),
-    "checked": len(rows), "great": sum(r["label"] == "Great value" for r in rows), "new": sum(r["new"] for r in rows),
+    "checked": len(rows), "great": sum(r["label"] in ("Great value", "Fantastic value") for r in rows), "new": sum(r["new"] for r in rows),
     "errors": errors, "sources": ["Sauto.cz"], "wishes": [w[0] for w in score.WISH],
     "limits": {"min_year": score.MIN_YEAR, "max_km": score.MAX_KM},
 }

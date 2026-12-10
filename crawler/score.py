@@ -138,6 +138,8 @@ class Market:
 
 
 def value_label(s):
+    if s >= 82:
+        return "Fantastic value"
     if s >= 72:
         return "Great value"
     if s >= 62:
