@@ -27,6 +27,7 @@ except Exception as e:
     raw, errors = [], [f"Sauto: {e}"]
 by_id = {r["id"]: r for r in raw}
 ads = [score.basic(r) for r in raw]
+known = set(state)  # ads seen on an earlier run
 for d in ads:
     state.setdefault(key(d), today.isoformat())
 
@@ -68,7 +69,9 @@ for i in pick_ids:
     j = score.judge(d, market, eq, drive)
     first = state[key(d)]
     published = d["published"]
-    new = (not baseline and first >= (today.isoformat())) or (published and (today - date.fromisoformat(published)).days <= 7)
+    # New = listed in the last 7 days, or not there on the last run (and first seen in the last 7 days).
+    new = ((published and (today - date.fromisoformat(published)).days <= 7)
+           or (not baseline and key(d) not in known) or (not baseline and (today - date.fromisoformat(first)).days <= 7 and first > min(state.values())))
     t, sub = score.title_en(d)
     d.update(j, title=t, subtitle=sub, why=score.why(d, j), first_seen=first, new=bool(new),
              dream=(d["make"], d["model"]) in score.DREAM_MODELS, yours=d["make"] in score.YOUR_BRANDS,
