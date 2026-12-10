@@ -103,6 +103,8 @@ yours, yours_more = top([r for r in rows if r["yours"]])
 for r in {id(r): r for r in mine + yours}.values():  # a small photo copy for every top tile
     if r["images"] and not os.environ.get("NO_THUMBS"):
         r["thumb"] = sources.thumb(r["images"][0])
+for r in rows:  # links for the photos that load straight from Sauto's photo server
+    r["images"] = [u + sources.SMALL for u in r["images"]]
 
 summary = {
     "updated": today.isoformat(), "max_price": MAX_PRICE, "found": len(ads), "passed": len(cands),
