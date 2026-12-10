@@ -56,14 +56,20 @@ def ad_url(r):
     return f"https://www.sauto.cz/osobni/detail/{r['manufacturer_cb']['seo_name']}/{r['model_cb']['seo_name']}/{r['id']}"
 
 
+# The photo server only answers for the sizes Sauto's own pages ask for, so we use those.
+SMALL = "?fl=exf|res,360,270,3|jpg,80,,1"
+LARGE = "?fl=exf|crr,1.33333,0|res,640,480,1|wrm,/watermark/sauto.png,10,10|jpg,80,,1"
+
+
 def image_urls(r, n=3):
+    """Base photo links (no size); add SMALL or LARGE before use."""
     return ["https:" + i["url"] if i["url"].startswith("//") else i["url"] for i in (r.get("images") or [])[:n]]
 
 
 def thumb(url):
     """A small copy of the first photo, kept inside the encrypted report so the tile still has
     a picture if the photo site blocks outside links or the ad is taken down."""
-    body = get(url + "?fl=res,640,480,3|jpg,70", raw=True, tries=2)
-    if not body or len(body) > 200_000 or not body[:3] == b"\xff\xd8\xff":
+    body = get(url + LARGE, raw=True, tries=2) or get(url + SMALL, raw=True, tries=2)
+    if not body or len(body) > 250_000 or not body[:3] == b"\xff\xd8\xff":
         return None
     return "data:image/jpeg;base64," + base64.b64encode(body).decode()
