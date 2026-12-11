@@ -1,6 +1,6 @@
 # Cars
 
-A weekly list of the best-value **7-seat SUVs under 1.3 million Kč** for sale in Czechia, new or used.
+A weekly list of the best-value **7-seat SUVs under 1.5 million Kč** for sale in Czechia, new or used.
 
 The page has two lists, each a top 10 with at most 2 cars per brand:
 
@@ -54,6 +54,6 @@ Information only, not financial advice.
 
 ```
 pip install cryptography numpy
-python3 crawler/crawl.py out state/seen.json 1300000   # prints both top 10s
+python3 crawler/crawl.py out state/seen.json 1500000   # prints both top 10s
 python3 tools/build.py out docs                        # writes docs/data.enc.json
 ```

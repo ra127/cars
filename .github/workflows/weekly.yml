@@ -17,7 +17,7 @@ jobs:
           python-version: "3.12"
       - run: pip install cryptography==44.0.0 numpy==2.2.6
       - name: Read ads and score them
-        run: python3 crawler/crawl.py out state/seen.json 1300000
+        run: python3 crawler/crawl.py out state/seen.json 1500000
       - name: Encrypt the report
         run: python3 tools/build.py out docs
       - name: Publish

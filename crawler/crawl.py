@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 import sources, score
 
 out_dir, state_file = Path(sys.argv[1]), Path(sys.argv[2])
-MAX_PRICE = int(sys.argv[3]) if len(sys.argv) > 3 else 1_300_000
+MAX_PRICE = int(sys.argv[3]) if len(sys.argv) > 3 else 1_500_000
 PER_BRAND, TOP = 2, 10
 out_dir.mkdir(parents=True, exist_ok=True)
 today = date.today()
