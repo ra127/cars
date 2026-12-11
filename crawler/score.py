@@ -94,7 +94,7 @@ GEAR = {"Automatická": "automatic", "Manuální": "manual", "Poloautomatická":
 CONDITION = {"Nové": "New car", "Předváděcí": "Ex-demo", "Ojeté": "Used"}
 
 # Hard limits for a family car worth buying.
-MIN_YEAR, MAX_KM, MIN_PRICE = 2016, 200_000, 150_000
+MIN_YEAR, MAX_KM, MIN_PRICE = 2016, 120_000, 150_000
 
 
 def basic(r):
