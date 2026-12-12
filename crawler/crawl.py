@@ -9,7 +9,7 @@ import hashlib, json, os, sys
 from datetime import date
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
-import sources, score
+import sources, score, algeria
 
 out_dir, state_file = Path(sys.argv[1]), Path(sys.argv[2])
 MAX_PRICE = int(sys.argv[3]) if len(sys.argv) > 3 else 1_500_000
@@ -62,7 +62,7 @@ for i in pick_ids:
         continue  # not really 7 seats, or a crashed / non-running car
     eq = {e["name"] for e in det.get("equipment_cb") or []}
     drive = "4x4" if (det.get("drive_cb") or {}).get("name") == "4x4" else (det.get("drive_cb") or {}).get("name")
-    d.update(power=det.get("engine_power"), condition=score.CONDITION.get(cond, "Used"),
+    d.update(power=det.get("engine_power"), engine_cc=det.get("engine_volume"), condition=score.CONDITION.get(cond, "Used"),
              service_book=bool(det.get("service_book")),
              cz_car=(det.get("country_of_origin_cb") or {}).get("name") == "Česká republika",
              url=sources.ad_url(by_id[i]), images=sources.image_urls(det) or sources.image_urls(by_id[i]))
@@ -82,7 +82,16 @@ for i in pick_ids:
     rows.append(d)
 
 rows.sort(key=lambda r: -r["score"])
-active = {key(d) for d in ads}
+
+# Third list: compact petrol automatic SUV for Algeria (see crawler/algeria.py).
+try:
+    alg_rows, alg_aids, alg_keys = algeria.run(MAX_PRICE, today, state, key, baseline, known)
+except Exception as e:
+    alg_rows, alg_aids, alg_keys = [], [], set()
+    errors.append(f"Algeria list: {e}")
+    print("algeria failed:", e)
+
+active = {key(d) for d in ads} | alg_keys
 state = {k: v for k, v in state.items() if k in active}  # forget ads that are gone
 state_file.write_text(json.dumps(state, indent=0, sort_keys=True))
 
@@ -103,25 +112,28 @@ def top(rows):
 
 mine, mine_more = top([r for r in rows if r["make"] not in score.WEAPONS])  # no weapons makers
 yours, yours_more = top([r for r in rows if r["yours"]])
-for r in {id(r): r for r in mine + yours}.values():  # a small photo copy for every top tile
+alg, alg_more = top(alg_rows)
+for r in {id(r): r for r in mine + yours + alg}.values():  # a small photo copy for every top tile
     if r["images"] and not os.environ.get("NO_THUMBS"):
         r["thumb"] = sources.thumb(r["images"][0])
-for r in rows:  # links for the photos that load straight from Sauto's photo server
+for r in rows + alg_rows:  # links for the photos that load straight from Sauto's photo server
     r["images"] = [u + sources.SMALL for u in r["images"]]
 
 summary = {
     "updated": today.isoformat(), "max_price": MAX_PRICE, "found": len(ads), "passed": len(cands),
     "checked": len(rows), "great": sum(r["label"] in ("Great value", "Fantastic value") for r in rows), "new": sum(r["new"] for r in rows),
     "errors": errors, "sources": ["Sauto.cz"], "wishes": [w[0] for w in score.WISH],
+    "alg_aids": alg_aids, "alg_rules": {"max_months": algeria.MAX_MONTHS, "max_cc": algeria.MAX_CC},
     "weapons": score.WEAPONS, "borderline": score.WEAPONS_BORDERLINE,
     "limits": {"min_year": score.MIN_YEAR, "max_km": score.MAX_KM},
 }
 for r in rows:
     r.pop("wish_all", None)
-report = {"meta": summary, "yours": {"top": yours, "more": yours_more}, "mine": {"top": mine, "more": mine_more}}
+report = {"meta": summary, "yours": {"top": yours, "more": yours_more}, "mine": {"top": mine, "more": mine_more},
+          "algeria": {"top": alg, "more": alg_more}}
 (out_dir / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=1))
 print(json.dumps(summary, ensure_ascii=False))
-for name, lst in (("YOURS", yours), ("MINE", mine)):
+for name, lst in (("YOURS", yours), ("MINE", mine), ("ALGERIA", alg)):
     print(name)
     for r in lst:
         print(f"  {r['score']:3d} {r['label']:11s} {r['title']:32s} {r['km']:>7} km {r['price']:>9} Kč gap {r['gap']:+.2f} rel {r['reliability']} wish {len(r['wish'])} {r['url']}")
