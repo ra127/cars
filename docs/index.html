@@ -11,7 +11,7 @@
 <link rel="preload" href="fonts/source-serif-4.woff2" as="font" type="font/woff2" crossorigin>
 <title>Cars</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=21797070429">
+<link rel="stylesheet" href="style.css?v=31797070429">
 <script>try{const t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch{}</script>
 </head>
 <body>
@@ -39,7 +39,7 @@
 <div class="brand"><img src="icon.svg" alt="">Cars</div>
 <div class="topbtns"><button id="theme" class="ghost" type="button">Dark</button><button id="lock" class="ghost" type="button">Lock</button></div>
 </div>
-<nav class="jump" aria-label="Sections"><a href="#top" class="on">Overview</a><a href="#yours">Rabah top 10</a><a href="#mine">Claude top 10</a><a href="#how">How it's judged</a></nav>
+<nav class="jump" aria-label="Sections"><a href="#top" class="on">Overview</a><a href="#yours">Rabah top 10</a><a href="#mine">Claude top 10</a><a href="#algeria">Algeria</a><a href="#how">How it's judged</a></nav>
 </div>
 </header>
 <div class="wrap">
@@ -64,6 +64,14 @@
 <details><summary><b>More cars</b></summary><div class="scroll"><table class="stack others"><thead><tr><th>Car</th><th class="n">Price</th><th class="n">Km</th><th>Value</th><th>Listed</th></tr></thead><tbody id="mine-more"></tbody></table></div></details>
 </section>
 
+<section class="card" id="algeria">
+<div class="sec-head"><div><p class="eyebrow">For Dad</p><h2>Algeria top 10</h2></div></div>
+<p class="sub2">A compact SUV to take to Algeria: automatic, petrol or petrol hybrid, with a reversing camera, that passes Algeria's import rules. Best value first, at most 2 per brand.</p>
+<p class="sub2"><b>Algeria's rules for a private import (checked December 2026):</b> under 3 years old when it clears customs, counted from first registration (this list keeps cars registered in the last 30 months, leaving about 6 months to buy and ship). Petrol, petrol hybrid or electric only, diesel is refused. Engine up to 1,600 cc (sources differ between 1,600 and 1,800 cc, so the safe limit is used; it also gets the lower 15% duty). One car per person every 3 years, paid from your own foreign-currency money, with the papers in the importer's name. Check with Algerian customs before buying.</p>
+<div class="list" id="algeria-list" style="margin-top:14px"></div>
+<details><summary><b>More cars</b></summary><div class="scroll"><table class="stack others"><thead><tr><th>Car</th><th class="n">Price</th><th class="n">Km</th><th>Value</th><th>Listed</th></tr></thead><tbody id="algeria-more"></tbody></table></div></details>
+</section>
+
 <section class="card" id="how">
 <div class="sec-head"><div><p class="eyebrow">Method</p><h2>How it's judged</h2></div></div>
 <p class="sub"><b>Value score, 0 to 100</b> = price vs market (up to 40) + your wish list (30) + brand reliability (20) + age and mileage (10).</p>
@@ -74,6 +82,8 @@
 <li><b>Cabin noise:</b> measured inside the car at 130 km/h by auto motor und sport (dB(A), lower is quieter; 3 dB is a clearly audible step). The bar on each tile uses one scale from 60 to 75 dB, so a shorter bar is a quieter car. Mercedes GLE 63, BMW X5 65, Volvo XC90 from 2020 65, Audi Q7 66, BMW X7 67, Mercedes GLS 68, Škoda Kodiaq 68, Kia Sorento 69, Toyota Highlander 69, older XC90 69, Peugeot 5008 70, VW Tiguan Allspace 70. Mazda CX-80 has no test yet, so it shows its sister car CX-60 (69) marked as an estimate. Other models say "no measured figure". <b>Whisper quiet</b> = 66 dB or less (16 wish points), <b>Quiet cabin</b> = 67 to 69 (8 points).</li>
 <li><b>Reliability, 1 to 10:</b> a blend of Consumer Reports' 2026 brand ranking and Germany's TÜV Report 2026 defect rates. Toyota and Lexus 10, Mazda 8, BMW, Kia, Hyundai and Škoda 7, Volvo, VW and Audi 6, Mercedes, Peugeot and Chery 5 (Chery is too new in Europe for long-term data), Land Rover, Jeep and Dodge 3.</li>
 <li><b>No weapons makers (Claude top 10 only):</b> brands whose carmaker or parent group makes weapons or military equipment are left out. <span id="weap"></span></li>
+<li><b>Algeria list:</b> its own value score: price vs market (35), reliability (25), how easy parts and garages are in Algeria (15, Claude's judgment: Dacia, Renault, Hyundai, Kia, Toyota, Peugeot and Suzuki easiest), driver aids (15), age and km (10). Compact SUVs only (Duster, Tucson, Sportage, Karoq, Qashqai size), under 60,000 km.</li>
+<li><b>Engine warnings:</b> Peugeot, Citroën, Opel and other Stellantis cars with the 1.2 PureTech petrol up to 2023 drop to reliability 2/10 (wet timing belt that wears early and can wreck the engine). 2024 cars with the new chain engine lose a point (camshaft gear screws fixed from February 2024). Their diesels and newer hybrids keep the brand score.</li>
 <li><b>Limits:</b> under the price cap, built <span id="lim-year"></span> or later, under <span id="lim-km"></span> km, really 7 seats, no crashed cars. At most 2 cars per brand in each top 10.</li>
 <li><b>New:</b> listed in the last 7 days or first seen this week.</li>
 </ul>
@@ -111,9 +121,12 @@ const photos = r => {
 const meter = r => el('div', {class: 'meter'},
   el('div', {class: 'meter-top'}, el('b', {class: VCLS[band(r.score)]}, r.score + ' / 100'), el('span', {class: VCLS[band(r.score)]}, band(r.score))),
   (() => { const b = el('div', {class: 'bar', role: 'img', 'aria-label': 'Value ' + r.score + ' of 100'}), i = el('i'); i.style.left = Math.max(0, Math.min(100, r.score)) + '%'; b.append(i); return b; })(),
-  el('div', {class: 'parts'}, el('span', {}, 'Price ' + r.parts.price + '/40'), el('span', {}, 'Wishes ' + r.parts.wish + '/30'), el('span', {}, 'Reliability ' + r.parts.reliability + '/20'), el('span', {}, 'Age & km ' + r.parts.condition + '/10')));
-const wishes = r => el('details', {}, el('summary', {}, r.wish.length + ' of ' + D.meta.wishes.length + ' wishes ticked'),
-  el('ul', {class: 'wish'}, ...D.meta.wishes.map(w => el('li', {class: r.wish.includes(w) ? 'y' : ''}, w))));
+  el('div', {class: 'parts'}, ...(r.alg
+    ? [['Price', 'price', 35], ['Reliability', 'reliability', 25], ['Service in Algeria', 'service', 15], ['Driver aids', 'aids', 15], ['Age & km', 'condition', 10]]
+    : [['Price', 'price', 40], ['Wishes', 'wish', 30], ['Reliability', 'reliability', 20], ['Age & km', 'condition', 10]])
+    .map(([l, k, mx]) => el('span', {}, l + ' ' + r.parts[k] + '/' + mx))));
+const wishes = r => { const all = r.alg ? (D.meta.alg_aids || []) : D.meta.wishes; return el('details', {}, el('summary', {}, r.wish.length + ' of ' + all.length + (r.alg ? ' driver aids' : ' wishes ticked')),
+  el('ul', {class: 'wish'}, ...all.map(w => el('li', {class: r.wish.includes(w) ? 'y' : ''}, w)))); };
 // Cabin noise bar: one shared scale, 60 to 75 dB(A) at 130 km/h. Shorter bar = quieter.
 const noise = r => {
   if (r.noise_db == null) return el('p', {class: 'noise none'}, 'Cabin noise: no measured figure for this model');
@@ -133,9 +146,9 @@ const tile = r => el('article', {class: 'item' + (BOTH.has(r.id) ? ' both' : '')
     el('div', {class: 'meta'}, el('b', {}, czk(r.price)), el('span', {}, num(r.km) + ' km'), el('span', {}, r.place)),
     meter(r),
     el('div', {class: 'tags'}, BOTH.has(r.id) ? el('span', {class: 'pill both-tag'}, '★ In both lists') : null, r.quiet ? el('span', {class: 'pill ' + (r.quiet === 'Whisper quiet' ? 'q-top' : r.quiet === 'Noisy cabin' ? 'q-bad' : 'q-ok')}, r.quiet) : null, listed(r), r.dream ? el('span', {class: 'pill dream'}, 'Dream model') : null,
-      el('span', {class: 'pill'}, r.drive), el('span', {class: 'pill'}, 'Reliability ' + r.reliability + '/10'),
+      r.drive ? el('span', {class: 'pill'}, r.drive) : null, r.alg ? el('span', {class: 'pill'}, 'Service in Algeria ' + r.service + '/3') : null, el('span', {class: 'pill'}, 'Reliability ' + r.reliability + '/10'),
       r.cz_car ? el('span', {class: 'pill'}, 'Czech car') : null, r.service_book ? el('span', {class: 'pill'}, 'Service book') : null),
-    noise(r),
+    r.alg ? el('p', {class: 'sub2'}, 'Turns 3 in about ' + r.months_left + ' months: it must clear Algerian customs before then.') : noise(r),
     el('p', {class: 'why'}, r.why),
     wishes(r)));
 const moreRow = r => el('tr', {},
@@ -164,7 +177,7 @@ function render(d) {
   $('errs').textContent = m.errors.length ? 'Some sites could not be read this week: ' + m.errors.join('; ') : 'Source: ' + m.sources.join(', ') + '.';
   const mineIds = new Set(d.mine.top.map(r => r.id));
   BOTH = new Set(d.yours.top.filter(r => mineIds.has(r.id)).map(r => r.id));
-  show('yours'); show('mine');
+  show('yours'); show('mine'); if (d.algeria) show('algeria');
   $('gate').hidden = true; $('app').hidden = false;
 }
 
@@ -202,7 +215,7 @@ syncTheme();
 
 const links = [...document.querySelectorAll('.jump a')];
 const spy = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id)); }), {rootMargin: '-120px 0px -60% 0px'});
-['top', 'yours', 'mine', 'how'].forEach(id => spy.observe($(id)));
+['top', 'yours', 'mine', 'algeria', 'how'].forEach(id => spy.observe($(id)));
 
 boot();
 }

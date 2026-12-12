@@ -2,10 +2,11 @@
 
 A weekly list of the best-value **7-seat SUVs under 1.5 million Kč** for sale in Czechia, new or used.
 
-The page has two lists, each a top 10 with at most 2 cars per brand:
+The page has three lists, each a top 10 with at most 2 cars per brand:
 
 - **Rabah top 10**: only Volvo, Mazda, Toyota, Chery, Lexus and BMW (dream models: Volvo XC90, Mazda CX-80, Toyota Highlander, Chery Tiggo 8).
 - **Claude top 10**: the best value of any brand, Rabah's brands included, leaving out brands whose carmaker or parent group makes weapons (list and close calls in `crawler/score.py`, WEAPONS).
+- **Algeria top 10**: a compact petrol or petrol-hybrid automatic SUV with a camera for Rabah's dad, filtered by Algeria's private import rules (under 3 years, no diesel, max 1,600 cc). Rules and its own score are in `crawler/algeria.py`.
 
 Each tile has a photo, a ↗ link to the ad, the price and mileage, a **value score from 0 to 100** on a colour scale (Fantastic / Great / Good / Fair / Poor value), how many of your wishes the car ticks, the brand's reliability out of 10, a **New** label and how long ago it was listed, and one or two lines on why.
 
@@ -21,6 +22,7 @@ Information only, not financial advice.
         ▼
  crawler/crawl.py ──reads──► Sauto.cz public ad search (7+ seats, SUV, under the price cap)
         │         ──reads──► Sauto.cz ad details (equipment, 4x4, real seat count) for the best ~430
+        │         ──reads──► Sauto.cz compact automatic petrol SUVs for the Algeria list (crawler/algeria.py)
         │         ──saves──► a small copy of the first photo of each top car
         │
         │  crawler/sources.py   talks to Sauto
@@ -44,6 +46,7 @@ Information only, not financial advice.
 | Schedule | `.github/workflows/weekly.yml` | Runs every Monday at 06:00 UTC (07:00 Prague in winter), or on demand from the Actions tab ("Run workflow"). The price cap is the last number on the crawl line. |
 | Fetcher | `crawler/sources.py` | Sauto's public JSON search (the same one its website uses), one request at a time with a pause. Sauto carries most dealers' stock, AAA Auto included. Photo copies are small (640 px) and live only inside the encrypted report. |
 | Scoring | `crawler/score.py` | Value score = price vs market (40) + wish list (30) + brand reliability (20) + age and km (10). The market model learns each model's usual price for its age and mileage from all ads that week. Your brands, wish list, measured cabin noise in dB at 130 km/h (auto motor und sport) shown as a bar on each tile, reliability scale and limits (2016 or newer, under 120,000 km) are at the top of the file. |
+| Algeria list | `crawler/algeria.py` | Compact automatic petrol/hybrid SUVs under 60,000 km, registered in the last 30 months, 1,600 cc or less, with a camera. Score = price (35) + reliability (25) + ease of service in Algeria (15) + driver aids (15) + age and km (10). |
 | Memory | `state/seen.json` | Hashed ad ids with the date each was first seen, so "New" works week to week. No prices or details. |
 | Lock | `tools/build.py`, `docs/crypto.js`, `docs/keys.json` | Same scheme as the 2027 dashboard: each week a fresh AES key encrypts the report and is wrapped with an RSA public key. Only the passphrase unlocks the private key, so the weekly run needs no secret. |
 | Site | `docs/` | Plain HTML and JS on GitHub Pages (Settings → Pages → branch `main`, folder `/docs`). |

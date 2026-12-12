@@ -214,6 +214,21 @@ def value_label(s):
     return "Poor value"
 
 
+STELLANTIS = {"Peugeot", "Citroën", "Opel", "DS", "Fiat", "Jeep"}
+
+
+def reliability(d):
+    """Brand score, lowered for engines with a known bad record. (score, note)"""
+    rel = RELIABILITY.get(d["make"], 4)
+    cc, fuel = d.get("engine_cc") or 0, d.get("fuel", "")
+    if d["make"] in STELLANTIS and 1150 <= cc <= 1250 and fuel in ("Petrol", "Hybrid"):
+        if d["year"] <= 2023:
+            return 2, "1.2 PureTech petrol with the wet timing belt that wears early and can wreck the engine"
+        if d["year"] == 2024:
+            return max(3, rel - 1), "early 1.2 chain engine: camshaft gear screws fixed from February 2024, check the build date"
+    return rel, ""
+
+
 def judge(d, market, eq=None, drive=None):
     """Score one car. eq = equipment names from the ad's detail page (None if not read yet)."""
     exp = market.expected(d)
@@ -222,7 +237,7 @@ def judge(d, market, eq=None, drive=None):
     p_price = max(0.0, min(40.0, 20 + gap * 100))
     if suspicious:
         p_price = min(p_price, 25.0)
-    rel = RELIABILITY.get(d["make"], 4)
+    rel, rel_note = reliability(d)
     p_rel = rel * 2
     age = max(0, date.today().year - d["year"])
     p_cond = 5 * max(0.0, 1 - age / 10) + 5 * max(0.0, 1 - d["km"] / MAX_KM)
@@ -235,7 +250,7 @@ def judge(d, market, eq=None, drive=None):
     score = round(p_price + p_rel + p_cond + p_wish)
     return {
         "score": score, "label": value_label(score), "expected": round(exp, -3), "gap": round(gap, 3),
-        "suspicious": suspicious, "reliability": rel, "wish": have,
+        "suspicious": suspicious, "reliability": rel, "rel_note": rel_note, "wish": have,
         "quiet": QUIET_LABEL[quiet_level(d, eq or ())],
         "noise_db": noise_db(d)[0], "noise_note": noise_db(d)[1],
         "parts": {"price": round(p_price), "wish": round(p_wish), "reliability": p_rel, "condition": round(p_cond)},
@@ -263,7 +278,9 @@ def why(d, j):
         s.append("Priced about right for this model, age and mileage")
     n = len(j["wish"])
     s.append(f"ticks {n} of your {len(WISH)} wishes")
-    if d["make"] in NEW_IN_EU:
+    if j.get("rel_note"):
+        s.append("engine warning: " + j["rel_note"])
+    elif d["make"] in NEW_IN_EU:
         s.append("brand is new in Europe, so no long-term reliability data yet")
     elif j["reliability"] >= 8:
         s.append("brand has a strong reliability record")
