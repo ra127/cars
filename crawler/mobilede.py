@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """mobile.de lists, built from Rabah's own mobile.de search-alert emails (no crawling of mobile.de,
 whose terms forbid robots). A weekly Claude task reads the alert emails in his Outlook, writes the
-cars it finds to a plain listings file outside the repo, and runs this script.
+new cars to a plain listings file outside the repo (it keeps adding each week's alerts;
+cars from alerts older than 4 weeks are dropped here), and runs this script.
 
 Usage: python3 crawler/mobilede.py <listings.json> <out_dir> <eur_czk_rate> [rate_date]
 listings.json: [{"title": "Volvo XC90 T8 AWD Ultimate Dark...", "price_eur": 56890, "km": 38500,
@@ -59,7 +60,7 @@ def parse(x):
     }
 
 
-raw = json.loads(src.read_text())
+raw = [x for x in json.loads(src.read_text()) if (today - date.fromisoformat(x["seen"])).days <= 28]  # alerts older than 4 weeks are likely sold
 seen, ads = set(), []
 for x in sorted(raw, key=lambda x: x["seen"], reverse=True):  # newest alert wins (price drops)
     d = parse(x)
