@@ -11,7 +11,7 @@
 <link rel="preload" href="fonts/source-serif-4.woff2" as="font" type="font/woff2" crossorigin>
 <title>Cars</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=31797070429">
+<link rel="stylesheet" href="style.css?v=41797090000">
 <script>try{const t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch{}</script>
 </head>
 <body>
@@ -39,7 +39,7 @@
 <div class="brand"><img src="icon.svg" alt="">Cars</div>
 <div class="topbtns"><button id="theme" class="ghost" type="button">Dark</button><button id="lock" class="ghost" type="button">Lock</button></div>
 </div>
-<nav class="jump" aria-label="Sections"><a href="#top" class="on">Overview</a><a href="#yours">Rabah top 10</a><a href="#mine">Claude top 10</a><a href="#algeria">Algeria</a><a href="#how">How it's judged</a></nav>
+<nav class="jump" aria-label="Sections"><a href="#top" class="on">Overview</a><a href="#yours">Rabah top 10</a><a href="#mine">Claude top 10</a><a href="#md-yours">Rabah · mobile.de</a><a href="#md-mine">Claude · mobile.de</a><a href="#algeria">Algeria</a><a href="#how">How it's judged</a></nav>
 </div>
 </header>
 <div class="wrap">
@@ -64,6 +64,22 @@
 <details><summary><b>More cars</b></summary><div class="scroll"><table class="stack others"><thead><tr><th>Car</th><th class="n">Price</th><th class="n">Km</th><th>Value</th><th>Listed</th></tr></thead><tbody id="mine-more"></tbody></table></div></details>
 </section>
 
+<section class="card" id="md-yours" hidden>
+<div class="sec-head"><div><p class="eyebrow">Germany · mobile.de</p><h2>Rabah top 10 · mobile.de</h2></div></div>
+<p class="sub2">Your brands only, same rules as the Czech list, from the cars in your mobile.de alert emails.</p>
+<p class="sub2 md-note"></p>
+<div class="list" id="md-yours-list" style="margin-top:14px"></div>
+<details><summary><b>More cars</b></summary><div class="scroll"><table class="stack others"><thead><tr><th>Car</th><th class="n">Price</th><th class="n">Km</th><th>Value</th><th>Listed</th></tr></thead><tbody id="md-yours-more"></tbody></table></div></details>
+</section>
+
+<section class="card" id="md-mine" hidden>
+<div class="sec-head"><div><p class="eyebrow">Germany · mobile.de</p><h2>Claude top 10 · mobile.de</h2></div></div>
+<p class="sub2">Any brand except weapons makers, same rules as the Czech list, from the cars in your mobile.de alert emails.</p>
+<p class="sub2 md-note"></p>
+<div class="list" id="md-mine-list" style="margin-top:14px"></div>
+<details><summary><b>More cars</b></summary><div class="scroll"><table class="stack others"><thead><tr><th>Car</th><th class="n">Price</th><th class="n">Km</th><th>Value</th><th>Listed</th></tr></thead><tbody id="md-mine-more"></tbody></table></div></details>
+</section>
+
 <section class="card" id="algeria">
 <div class="sec-head"><div><p class="eyebrow">For Dad</p><h2>Algeria top 10</h2></div></div>
 <p class="sub2">A compact SUV to take to Algeria: automatic, petrol or petrol hybrid, with a reversing camera, that passes Algeria's import rules. Best value first, at most 2 per brand.</p>
@@ -82,6 +98,7 @@
 <li><b>Cabin noise:</b> measured inside the car at 130 km/h by auto motor und sport (dB(A), lower is quieter; 3 dB is a clearly audible step). The bar on each tile uses one scale from 60 to 75 dB, so a shorter bar is a quieter car. Mercedes GLE 63, BMW X5 65, Volvo XC90 from 2020 65, Audi Q7 66, BMW X7 67, Mercedes GLS 68, Škoda Kodiaq 68, Kia Sorento 69, Toyota Highlander 69, older XC90 69, Peugeot 5008 70, VW Tiguan Allspace 70. Mazda CX-80 has no test yet, so it shows its sister car CX-60 (69) marked as an estimate. Other models say "no measured figure". <b>Whisper quiet</b> = 66 dB or less (16 wish points), <b>Quiet cabin</b> = 67 to 69 (8 points).</li>
 <li><b>Reliability, 1 to 10:</b> a blend of Consumer Reports' 2026 brand ranking and Germany's TÜV Report 2026 defect rates. Toyota and Lexus 10, Mazda 8, BMW, Kia, Hyundai and Škoda 7, Volvo, VW and Audi 6, Mercedes, Peugeot and Chery 5 (Chery is too new in Europe for long-term data), Land Rover, Jeep and Dodge 3.</li>
 <li><b>No weapons makers (Claude top 10 only):</b> brands whose carmaker or parent group makes weapons or military equipment are left out. <span id="weap"></span></li>
+<li><b>mobile.de lists:</b> built only from your own mobile.de search-alert emails (mobile.de doesn't allow robots on its site). Every Monday a task reads the last 4 weeks of alerts in your Outlook. The emails carry price, km, power, fuel and first registration, but no photos, equipment or seat count, so the wish-list part is set to an average, the photo is a similar car from Sauto, and you should check it's a 7-seater. Price vs market compares each car with the other mobile.de alerts. Prices are in euros with crowns next to them at today's ECB rate. Import costs (transport, Czech registration fee) are not included.</li>
 <li><b>Algeria list:</b> its own value score: price vs market (35), reliability (25), how easy parts and garages are in Algeria (15, Claude's judgment: Dacia, Renault, Hyundai, Kia, Toyota, Peugeot and Suzuki easiest), driver aids (15), age and km (10). Compact SUVs only (Duster, Tucson, Sportage, Karoq, Qashqai size), under 60,000 km.</li>
 <li><b>Engine warnings:</b> Peugeot, Citroën, Opel and other Stellantis cars with the 1.2 PureTech petrol up to 2023 drop to reliability 2/10 (wet timing belt that wears early and can wreck the engine). 2024 cars with the new chain engine lose a point (camshaft gear screws fixed from February 2024). Their diesels and newer hybrids keep the brand score.</li>
 <li><b>Limits:</b> under the price cap, built <span id="lim-year"></span> or later, under <span id="lim-km"></span> km, really 7 seats, no crashed cars. At most 2 cars per brand in each top 10.</li>
@@ -106,16 +123,22 @@ const VCLS = {'Fantastic value': 'v-fant', 'Great value': 'v-great', 'Good value
 // Bands are worked out here from the score, so a change of bands shows at once.
 const band = s => s >= 82 ? 'Fantastic value' : s >= 72 ? 'Great value' : s >= 62 ? 'Good value' : s >= 52 ? 'Fair value' : 'Poor value';
 const valuePill = r => el('span', {class: 'pill ' + VCLS[band(r.score)]}, band(r.score) + ' · ' + r.score);
-let D;
+let D, MD, RATE = null;
+const eur = n => num(n) + ' €';
+// Euro price with crowns next to it: live ECB rate when it loads, otherwise the weekly one.
+const eurCzk = r => el('span', {}, el('b', {}, eur(r.price_eur)), ' ', el('span', {class: 'muted'}, '≈ ' + czk(Math.round(r.price_eur * (RATE || MD.meta.rate) / 1000) * 1000)));
 
 const ICON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const ext = r => { const a = el('a', {href: r.url, target: '_blank', rel: 'noopener', class: 'ext', 'aria-label': 'Open the ad on Sauto', title: 'Open the ad on Sauto'}); a.innerHTML = ICON; return a; };
+const ext = r => { const w = r.mobile ? 'mobile.de' : 'Sauto'; const a = el('a', {href: r.url, target: '_blank', rel: 'noopener', class: 'ext', 'aria-label': 'Open the ad on ' + w, title: 'Open the ad on ' + w}); a.innerHTML = ICON; return a; };
 const FIX = "const p=this.parentNode;this.remove();const n=p.querySelectorAll('img').length;p.className=p.className.replace(/\\bn\\d\\b/,'n'+n);if(!n)p.classList.add('nopic')";
+// Alert emails carry no photos: show the same model from the Sauto lists, closest year first.
+const similar = r => { if (!D) return null; const pool = ['yours', 'mine'].flatMap(k => [...D[k].top, ...D[k].more]).filter(x => x.make === r.make && x.model === r.model && (x.thumb || (x.images || [])[0]));
+  pool.sort((a, b) => Math.abs(a.year - r.year) - Math.abs(b.year - r.year) || !!b.thumb - !!a.thumb); return pool[0] ? pool[0].thumb || pool[0].images[0] : null; };
 const photos = r => {
   // The first photo is a copy saved in the report; the others load from the ad's photo site.
-  const imgs = [r.thumb || (r.images || [])[0], ...(r.images || []).slice(1, 3)].filter(Boolean);
+  const imgs = r.mobile ? [similar(r)].filter(Boolean) : [r.thumb || (r.images || [])[0], ...(r.images || []).slice(1, 3)].filter(Boolean);
   return el('a', {href: r.url, target: '_blank', rel: 'noopener', class: 'pics n' + imgs.length + (imgs.length ? '' : ' nopic')},
-    r.condition !== 'Used' ? el('span', {class: 'corner f-buy'}, r.condition) : null,
+    r.mobile ? (imgs.length ? el('span', {class: 'corner f-buy'}, 'Similar car') : null) : r.condition !== 'Used' ? el('span', {class: 'corner f-buy'}, r.condition) : null,
     ...imgs.map((u, i) => el('img', {src: u, alt: i ? '' : r.title, loading: 'lazy', referrerpolicy: 'no-referrer', onerror: FIX})));
 };
 const meter = r => el('div', {class: 'meter'},
@@ -125,7 +148,7 @@ const meter = r => el('div', {class: 'meter'},
     ? [['Price', 'price', 35], ['Reliability', 'reliability', 25], ['Service in Algeria', 'service', 15], ['Driver aids', 'aids', 15], ['Age & km', 'condition', 10]]
     : [['Price', 'price', 40], ['Wishes', 'wish', 30], ['Reliability', 'reliability', 20], ['Age & km', 'condition', 10]])
     .map(([l, k, mx]) => el('span', {}, l + ' ' + r.parts[k] + '/' + mx))));
-const wishes = r => { const all = r.alg ? (D.meta.alg_aids || []) : D.meta.wishes; return el('details', {}, el('summary', {}, r.wish.length + ' of ' + all.length + (r.alg ? ' driver aids' : ' wishes ticked')),
+const wishes = r => { if (r.mobile) return el('p', {class: 'noise none'}, 'Equipment and seat count are not in the alert email: open the ad and check it is a 7-seater.'); const all = r.alg ? (D.meta.alg_aids || []) : D.meta.wishes; return el('details', {}, el('summary', {}, r.wish.length + ' of ' + all.length + (r.alg ? ' driver aids' : ' wishes ticked')),
   el('ul', {class: 'wish'}, ...all.map(w => el('li', {class: r.wish.includes(w) ? 'y' : ''}, w)))); };
 // Cabin noise bar: one shared scale, 60 to 75 dB(A) at 130 km/h. Shorter bar = quieter.
 const noise = r => {
@@ -143,7 +166,7 @@ const tile = r => el('article', {class: 'item' + (BOTH.has(r.id) ? ' both' : '')
   el('div', {class: 'body'},
     el('h3', {}, el('span', {}, r.title), ext(r)),
     el('p', {class: 'sub2'}, r.subtitle),
-    el('div', {class: 'meta'}, el('b', {}, czk(r.price)), el('span', {}, num(r.km) + ' km'), el('span', {}, r.place)),
+    el('div', {class: 'meta'}, r.mobile ? eurCzk(r) : el('b', {}, czk(r.price)), el('span', {}, num(r.km) + ' km'), el('span', {}, r.place)),
     meter(r),
     el('div', {class: 'tags'}, BOTH.has(r.id) ? el('span', {class: 'pill both-tag'}, '★ In both lists') : null, r.quiet ? el('span', {class: 'pill ' + (r.quiet === 'Whisper quiet' ? 'q-top' : r.quiet === 'Noisy cabin' ? 'q-bad' : 'q-ok')}, r.quiet) : null, listed(r), r.dream ? el('span', {class: 'pill dream'}, 'Dream model') : null,
       r.drive ? el('span', {class: 'pill'}, r.drive) : null, r.alg ? el('span', {class: 'pill'}, 'Service in Algeria ' + r.service + '/3') : null, el('span', {class: 'pill'}, 'Reliability ' + r.reliability + '/10'),
@@ -153,7 +176,7 @@ const tile = r => el('article', {class: 'item' + (BOTH.has(r.id) ? ' both' : '')
     wishes(r)));
 const moreRow = r => el('tr', {},
   el('td', {}, el('a', {href: r.url, target: '_blank', rel: 'noopener'}, r.title, ' ↗')),
-  el('td', {class: 'n', 'data-l': 'Price'}, czk(r.price)),
+  el('td', {class: 'n', 'data-l': 'Price'}, r.mobile ? eurCzk(r) : czk(r.price)),
   el('td', {class: 'n', 'data-l': 'Km'}, num(r.km)),
   el('td', {'data-l': 'Value'}, valuePill(r)),
   el('td', {'data-l': 'Listed'}, listed(r)));
@@ -163,6 +186,21 @@ function show(t) {
   if (t === 'yours' && s.top.length < 10) $('yours-note').textContent += ' Only ' + s.top.length + ' cars from these brands passed the limits this week.';
   $(t + '-list').replaceChildren(...s.top.map(tile));
   $(t + '-more').replaceChildren(...s.more.map(moreRow));
+}
+
+function showMobile() {
+  const m = MD.meta, r = RATE || m.rate;
+  document.querySelectorAll('.md-note').forEach(p => p.textContent = 'From ' + m.alerts + ' cars in your mobile.de alerts (' + m.searches.join(', ') + '), checked ' + fmtDate(m.updated) + '. 1 € = ' + r.toFixed(2) + ' Kč' + (RATE ? ' (live ECB rate)' : ' (rate of ' + fmtDate(m.rate_date) + ')') + ', so the ' + czk(m.max_price) + ' cap is about ' + eur(m.max_price / r) + '. Import costs are not included.');
+  for (const t of ['yours', 'mine']) {
+    $('md-' + t + '-list').replaceChildren(...(MD[t].top.length ? MD[t].top.map(tile) : [el('p', {class: 'sub2'}, 'No cars from these alerts passed the limits yet. Set up the saved searches in How it\'s judged.')]));
+    $('md-' + t + '-more').replaceChildren(...MD[t].more.map(moreRow));
+    $('md-' + t).hidden = false;
+  }
+}
+async function loadMobile(priv) {
+  try { MD = await decryptData(priv, await fetchJSON('mobilede.enc.json')); } catch { return; }
+  if (D) showMobile();
+  try { const j = await (await fetch('https://api.frankfurter.dev/v1/latest?base=EUR&symbols=CZK')).json(); if (j.rates && j.rates.CZK) { RATE = j.rates.CZK; if (D) showMobile(); } } catch {}
 }
 
 function render(d) {
@@ -178,6 +216,7 @@ function render(d) {
   const mineIds = new Set(d.mine.top.map(r => r.id));
   BOTH = new Set(d.yours.top.filter(r => mineIds.has(r.id)).map(r => r.id));
   show('yours'); show('mine'); if (d.algeria) show('algeria');
+  if (MD) showMobile();
   $('gate').hidden = true; $('app').hidden = false;
 }
 
@@ -186,7 +225,7 @@ async function fetchJSON(u) { const r = await fetch(u + '?t=' + Date.now(), {cac
 async function boot() {
   const saved = await store.get();
   if (saved) {
-    try { render(await decryptData(saved, await fetchJSON('data.enc.json'))); return; }
+    try { render(await decryptData(saved, await fetchJSON('data.enc.json'))); loadMobile(saved); return; }
     catch { await store.clear(); }
   }
   $('gate').hidden = false;
@@ -201,7 +240,7 @@ $('login').addEventListener('submit', async e => {
   try {
     const data = await decryptData(priv, await fetchJSON('data.enc.json'));
     if ($('trust').checked) await store.put(priv); else await store.clear();
-    msg.textContent = ''; render(data);
+    msg.textContent = ''; render(data); loadMobile(priv);
   } catch { msg.textContent = 'Unlocked, but the data didn\'t load. It may be updating. Try again in a minute.'; }
 });
 
@@ -215,7 +254,7 @@ syncTheme();
 
 const links = [...document.querySelectorAll('.jump a')];
 const spy = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id)); }), {rootMargin: '-120px 0px -60% 0px'});
-['top', 'yours', 'mine', 'algeria', 'how'].forEach(id => spy.observe($(id)));
+['top', 'yours', 'mine', 'md-yours', 'md-mine', 'algeria', 'how'].forEach(id => spy.observe($(id)));
 
 boot();
 }
