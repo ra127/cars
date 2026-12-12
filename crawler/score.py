@@ -61,10 +61,29 @@ QUIET.update({f"Lexus {m}": 3 for m in ("RX", "RX L", "LX", "GX", "TX")})
 QUIET_LABEL = {3: "Whisper quiet", 2: "Quiet cabin", 1: "", 0: "Noisy cabin"}
 
 
+# Measured cabin noise in dB(A) at 130 km/h, from auto motor und sport test data pages
+# (automatic versions). (dB, note): the note says when a figure is borrowed from a sister car.
+NOISE_DB = {
+    "Mercedes-Benz GLE": (63, ""), "BMW X5": (65, ""), "Audi Q7": (66, ""), "Audi SQ7": (66, "same body as Q7"),
+    "BMW X7": (67, ""), "Mercedes-Benz GLS": (68, ""), "Škoda Kodiaq": (68, ""), "Kia Sorento": (69, ""),
+    "Toyota Highlander": (69, ""), "Mazda CX-80": (69, "estimate: sister car CX-60"),
+    "Peugeot 5008": (70, ""), "Volkswagen Tiguan Allspace": (70, ""),
+}
+
+
+def noise_db(d):
+    """(dB, note) or (None, '') when no test measured this model."""
+    if d["make"] == "Volvo" and d["model"] == "XC90":
+        return (65, "") if d["year"] >= 2020 else (69, "")  # updated XC90 65, early D5 69
+    return NOISE_DB.get(f"{d['make']} {d['model']}", (None, ""))
+
+
 def quiet_level(d, eq=()):
-    q = QUIET.get(f"{d['make']} {d['model']}", 1)
-    if d["make"] == "Volvo" and d["model"] == "XC90" and d["year"] >= 2020:
-        q = 3  # the updated XC90 (laminated glass, more insulation) measured 65 dB(A) at 130 km/h
+    db, _ = noise_db(d)
+    if db is not None:  # measured: 66 or less whisper quiet, 67 to 69 quiet, 70+ average
+        q = 3 if db <= 66 else 2 if db <= 69 else 1
+    else:
+        q = QUIET.get(f"{d['make']} {d['model']}", 1)
     if "Akustická skla" in eq:  # acoustic glass fitted
         q = min(3, q + 1)
     return q
@@ -191,6 +210,7 @@ def judge(d, market, eq=None, drive=None):
         "score": score, "label": value_label(score), "expected": round(exp, -3), "gap": round(gap, 3),
         "suspicious": suspicious, "reliability": rel, "wish": have,
         "quiet": QUIET_LABEL[quiet_level(d, eq or ())],
+        "noise_db": noise_db(d)[0], "noise_note": noise_db(d)[1],
         "parts": {"price": round(p_price), "wish": round(p_wish), "reliability": p_rel, "condition": round(p_cond)},
     }
 
