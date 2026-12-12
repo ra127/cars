@@ -101,7 +101,7 @@ def top(rows):
     return out, [r for r in rows if id(r) not in ids][:30]
 
 
-mine, mine_more = top(rows)
+mine, mine_more = top([r for r in rows if r["make"] not in score.WEAPONS])  # no weapons makers
 yours, yours_more = top([r for r in rows if r["yours"]])
 for r in {id(r): r for r in mine + yours}.values():  # a small photo copy for every top tile
     if r["images"] and not os.environ.get("NO_THUMBS"):
@@ -113,6 +113,7 @@ summary = {
     "updated": today.isoformat(), "max_price": MAX_PRICE, "found": len(ads), "passed": len(cands),
     "checked": len(rows), "great": sum(r["label"] in ("Great value", "Fantastic value") for r in rows), "new": sum(r["new"] for r in rows),
     "errors": errors, "sources": ["Sauto.cz"], "wishes": [w[0] for w in score.WISH],
+    "weapons": score.WEAPONS, "borderline": score.WEAPONS_BORDERLINE,
     "limits": {"min_year": score.MIN_YEAR, "max_km": score.MAX_KM},
 }
 for r in rows:

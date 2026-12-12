@@ -59,7 +59,7 @@
 
 <section class="card" id="mine">
 <div class="sec-head"><div><p class="eyebrow">Any brand</p><h2>Claude top 10</h2></div></div>
-<p class="sub2" id="mine-note">The best value of every brand, yours included, at most 2 per brand.</p>
+<p class="sub2" id="mine-note">The best value of every brand, yours included, at most 2 per brand. Brands that make weapons are left out (see How it's judged).</p>
 <div class="list" id="mine-list" style="margin-top:14px"></div>
 <details><summary><b>More cars</b></summary><div class="scroll"><table class="stack others"><thead><tr><th>Car</th><th class="n">Price</th><th class="n">Km</th><th>Value</th><th>Listed</th></tr></thead><tbody id="mine-more"></tbody></table></div></details>
 </section>
@@ -73,6 +73,7 @@
 <li><b>Your wish list:</b> read from the equipment listed in each ad. Dealers don't always list everything, so a missing tick can mean "not mentioned". Remote heating counts a parking heater or the car's phone app. "3 separate 2nd-row seats" and "Quiet cabin" come from what each model is known for (XC90, Peugeot 5008, Audi Q7 and Renault Espace have three separate seats).</li>
 <li><b>Cabin noise:</b> measured inside the car at 130 km/h by auto motor und sport (dB(A), lower is quieter; 3 dB is a clearly audible step). The bar on each tile uses one scale from 60 to 75 dB, so a shorter bar is a quieter car. Mercedes GLE 63, BMW X5 65, Volvo XC90 from 2020 65, Audi Q7 66, BMW X7 67, Mercedes GLS 68, Škoda Kodiaq 68, Kia Sorento 69, Toyota Highlander 69, older XC90 69, Peugeot 5008 70, VW Tiguan Allspace 70. Mazda CX-80 has no test yet, so it shows its sister car CX-60 (69) marked as an estimate. Other models say "no measured figure". <b>Whisper quiet</b> = 66 dB or less (16 wish points), <b>Quiet cabin</b> = 67 to 69 (8 points).</li>
 <li><b>Reliability, 1 to 10:</b> a blend of Consumer Reports' 2026 brand ranking and Germany's TÜV Report 2026 defect rates. Toyota and Lexus 10, Mazda 8, BMW, Kia, Hyundai and Škoda 7, Volvo, VW and Audi 6, Mercedes, Peugeot and Chery 5 (Chery is too new in Europe for long-term data), Land Rover, Jeep and Dodge 3.</li>
+<li><b>No weapons makers (Claude top 10 only):</b> brands whose carmaker or parent group makes weapons or military equipment are left out. <span id="weap"></span></li>
 <li><b>Limits:</b> under the price cap, built <span id="lim-year"></span> or later, under <span id="lim-km"></span> km, really 7 seats, no crashed cars. At most 2 cars per brand in each top 10.</li>
 <li><b>New:</b> listed in the last 7 days or first seen this week.</li>
 </ul>
@@ -157,6 +158,8 @@ function render(d) {
   $('intro').textContent = 'SUVs with 7 seats under ' + czk(m.max_price) + ', new or used, ranked by value: a fair price for what you get, your wish list and a reliable brand. Tap a photo or the ↗ icon to open the ad.';
   $('kpis').replaceChildren(...[[m.found, 'ads read'], [m.checked, 'checked in detail'], [m.great, 'great or fantastic'], [m.new, 'new this week']]
     .map(([v, l]) => el('div', {class: 'kpi'}, el('b', {}, String(v)), el('span', {}, l))));
+  const lst = o => Object.entries(o || {}).map(([k, v]) => k + ' (' + v + ')').join('; ');
+  $('weap').textContent = m.weapons ? 'Left out: ' + lst(m.weapons) + '. Close calls, kept in for now: ' + lst(m.borderline) + '.' : '';
   $('lim-year').textContent = m.limits.min_year; $('lim-km').textContent = num(m.limits.max_km);
   $('errs').textContent = m.errors.length ? 'Some sites could not be read this week: ' + m.errors.join('; ') : 'Source: ' + m.sources.join(', ') + '.';
   const mineIds = new Set(d.mine.top.map(r => r.id));

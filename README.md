@@ -5,7 +5,7 @@ A weekly list of the best-value **7-seat SUVs under 1.5 million Kč** for sale i
 The page has two lists, each a top 10 with at most 2 cars per brand:
 
 - **Rabah top 10**: only Volvo, Mazda, Toyota, Chery, Lexus and BMW (dream models: Volvo XC90, Mazda CX-80, Toyota Highlander, Chery Tiggo 8).
-- **Claude top 10**: the best value of any brand, Rabah's brands included.
+- **Claude top 10**: the best value of any brand, Rabah's brands included, leaving out brands whose carmaker or parent group makes weapons (list and close calls in `crawler/score.py`, WEAPONS).
 
 Each tile has a photo, a ↗ link to the ad, the price and mileage, a **value score from 0 to 100** on a colour scale (Fantastic / Great / Good / Fair / Poor value), how many of your wishes the car ticks, the brand's reliability out of 10, a **New** label and how long ago it was listed, and one or two lines on why.
 

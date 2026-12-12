@@ -34,6 +34,33 @@ RELIABILITY = {
 }
 NEW_IN_EU = {"Chery", "MG", "Jaecoo", "Omoda", "BAIC", "SWM", "Dongfeng", "JAC", "EVO", "BYD", "Leapmotor", "Xpeng"}
 
+# "Claude top 10" leaves out brands whose carmaker or parent group makes weapons or military
+# equipment (Rabah's rule, 2026-12-12). Checked December 2026; re-check now and then.
+WEAPONS = {
+    "Hyundai": "Hyundai Motor Group owns Hyundai Rotem (K2 tanks) and Hyundai WIA (artillery)",
+    "Kia": "builds military vehicles itself and belongs to Hyundai Motor Group (Hyundai Rotem tanks)",
+    "Genesis": "Hyundai Motor Group brand (Hyundai Rotem tanks)",
+    "Renault": "builds Chorus attack drones for the French army and military drones with Thales",
+    "Dacia": "Renault Group brand (military drones)",
+    "Chevrolet": "General Motors: GM Defense military vehicles, parts for Lockheed Martin weapons",
+    "Cadillac": "General Motors (GM Defense, Lockheed Martin weapons parts)",
+    "GMC": "General Motors (GM Defense, Lockheed Martin weapons parts)",
+    "Buick": "General Motors (GM Defense, Lockheed Martin weapons parts)",
+    "Land Rover": "owned by Tata Motors; Tata Group's Tata Advanced Systems makes military vehicles and weapons",
+    "Jaguar": "owned by Tata Motors; Tata Group's Tata Advanced Systems makes military vehicles and weapons",
+    "Subaru": "Subaru Corporation builds military helicopters for Japan's army",
+}
+# Close calls kept in for now and shown on the page, so Rabah can decide.
+WEAPONS_BORDERLINE = {
+    "Mercedes-Benz": "builds military G-Class versions (unarmed) and is exploring an anti-drone G-Class with Tytan",
+    "Volkswagen": "VW Group's MAN owns 49% of Rheinmetall MAN Military Vehicles (army trucks)",
+    "Škoda": "VW Group (49% of Rheinmetall MAN army trucks)",
+    "Audi": "VW Group (49% of Rheinmetall MAN army trucks)",
+    "Seat": "VW Group (49% of Rheinmetall MAN army trucks)", "Cupra": "VW Group (49% of Rheinmetall MAN army trucks)",
+    "Ford": "bidding to build an army squad vehicle, not producing weapons",
+    "Mitsubishi": "Mitsubishi Motors is a separate company from Mitsubishi Heavy Industries, which makes weapons",
+}
+
 # Model facts the ads don't carry.
 # Second row: "3" = three separate seats that slide and fold on their own; "split" = 40/20/40 bench.
 SECOND_ROW = {
