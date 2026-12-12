@@ -66,7 +66,7 @@
 
 <section class="card" id="md-yours" hidden>
 <div class="sec-head"><div><p class="eyebrow">Germany · mobile.de</p><h2>Rabah top 10 · mobile.de</h2></div></div>
-<p class="sub2">Your brands only, same rules as the Czech list, from the cars in your mobile.de alert emails.</p>
+<p class="sub2">Your brands only, same rules as the Czech list, from the cars in your mobile.de alert emails. Cars with a gold glow are in both mobile.de top 10s.</p>
 <p class="sub2 md-note"></p>
 <div class="list" id="md-yours-list" style="margin-top:14px"></div>
 <details><summary><b>More cars</b></summary><div class="scroll"><table class="stack others"><thead><tr><th>Car</th><th class="n">Price</th><th class="n">Km</th><th>Value</th><th>Listed</th></tr></thead><tbody id="md-yours-more"></tbody></table></div></details>
@@ -191,6 +191,8 @@ function show(t) {
 function showMobile() {
   const m = MD.meta, r = RATE || m.rate;
   document.querySelectorAll('.md-note').forEach(p => p.textContent = 'From ' + m.alerts + ' cars in your mobile.de alerts (' + m.searches.join(', ') + '), checked ' + fmtDate(m.updated) + '. 1 € = ' + r.toFixed(2) + ' Kč' + (RATE ? ' (live ECB rate)' : ' (rate of ' + fmtDate(m.rate_date) + ')') + ', so the ' + czk(m.max_price) + ' cap is about ' + eur(m.max_price / r) + '. Import costs are not included.');
+  const mdMine = new Set(MD.mine.top.map(x => x.id));  // cars in both mobile.de top 10s get the gold glow too
+  MD.yours.top.forEach(x => { if (mdMine.has(x.id)) BOTH.add(x.id); });
   for (const t of ['yours', 'mine']) {
     $('md-' + t + '-list').replaceChildren(...(MD[t].top.length ? MD[t].top.map(tile) : [el('p', {class: 'sub2'}, 'No cars from these alerts passed the limits yet. Set up the saved searches in How it\'s judged.')]));
     $('md-' + t + '-more').replaceChildren(...MD[t].more.map(moreRow));
