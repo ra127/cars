@@ -1,7 +1,7 @@
 """Third list: a compact SUV Rabah can buy in Czechia and take to Algeria for his dad.
 
 What his dad wants: reliable, compact SUV (Dacia Duster / Hyundai Tucson size, not small,
-not big), automatic, petrol (no diesel), with a reversing camera and driver aids.
+not big), automatic, petrol only (no diesel, no hybrid: Rabah's choice), with a reversing camera and driver aids.
 
 Algeria's rules for a private import of a used car (checked December 2026; sources disagree on
 details, so we take the strict side):
@@ -22,7 +22,7 @@ import numpy as np
 import sources, score
 
 SEARCH = ("https://www.sauto.cz/api/v1/items/search?category_id=838&vehicle_body_seo=suv"
-          "&gearbox_seo=automaticka&engine_volume_to=1600&tachometer_to=60000&fuel_seo=benzin,hybridni"
+          "&gearbox_seo=automaticka&engine_volume_to=1600&tachometer_to=60000&fuel_seo=benzin"
           "&price_to={max_price}&limit=100&offset={offset}")
 MAX_MONTHS = 30
 MAX_CC = 1600
@@ -81,6 +81,9 @@ def months_since(day, today):
     return (today.year - y) * 12 + today.month - m
 
 
+MAX_BUDGET = 700_000  # Rabah's cap for Dad's car (2026-12-12); the market model still learns from all ads
+
+
 def run(max_price, today, state, key, baseline, known):
     raw = search(max_price)
     by_id = {r["id"]: r for r in raw}
@@ -93,7 +96,7 @@ def run(max_price, today, state, key, baseline, known):
     for d in ads:
         state.setdefault(key(d), today.isoformat())
     cands = [d for d in ads if d["model"] in COMPACT.get(d["make"], ()) and d["price"] and not d["by_agreement"]
-             and d["price"] >= 150_000 and d["registered"] and months_since(d["registered"], today) <= MAX_MONTHS]
+             and 150_000 <= d["price"] <= MAX_BUDGET and d["registered"] and months_since(d["registered"], today) <= MAX_MONTHS]
     print("algeria candidates:", len(cands))
 
     def quick(d):
@@ -116,7 +119,7 @@ def run(max_price, today, state, key, baseline, known):
         fuel = (det.get("fuel_cb") or {}).get("name") or ""
         eq = {e["name"] for e in det.get("equipment_cb") or []}
         cc = det.get("engine_volume") or 0
-        if cond in ("Havarované", "Nepojízdné") or "Nafta" in fuel or cc > MAX_CC or not (eq & CAMERA):
+        if cond in ("Havarované", "Nepojízdné") or fuel != "Benzín" or cc > MAX_CC or not (eq & CAMERA):
             continue
         d.update(power=det.get("engine_power"), engine_cc=cc, condition=score.CONDITION.get(cond, "Used"),
                  service_book=bool(det.get("service_book")),

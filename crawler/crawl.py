@@ -123,7 +123,7 @@ summary = {
     "updated": today.isoformat(), "max_price": MAX_PRICE, "found": len(ads), "passed": len(cands),
     "checked": len(rows), "great": sum(r["label"] in ("Great value", "Fantastic value") for r in rows), "new": sum(r["new"] for r in rows),
     "errors": errors, "sources": ["Sauto.cz"], "wishes": [w[0] for w in score.WISH],
-    "alg_aids": alg_aids, "alg_rules": {"max_months": algeria.MAX_MONTHS, "max_cc": algeria.MAX_CC},
+    "alg_aids": alg_aids, "alg_rules": {"max_months": algeria.MAX_MONTHS, "max_cc": algeria.MAX_CC, "max_price": algeria.MAX_BUDGET},
     "weapons": score.WEAPONS, "borderline": score.WEAPONS_BORDERLINE,
     "limits": {"min_year": score.MIN_YEAR, "max_km": score.MAX_KM},
 }
