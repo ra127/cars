@@ -19,7 +19,7 @@ Value score, 0 to 100 = price vs market (35) + reliability (25) + easy to servic
 import math
 from datetime import date
 import numpy as np
-import sources, score
+import sources, score, warranty
 
 SEARCH = ("https://www.sauto.cz/api/v1/items/search?category_id=838&vehicle_body_seo=suv"
           "&gearbox_seo=automaticka&engine_volume_to=1600&tachometer_to=60000&fuel_seo=benzin"
@@ -126,6 +126,8 @@ def run(max_price, today, state, key, baseline, known):
                  cz_car=(det.get("country_of_origin_cb") or {}).get("name") == "Česká republika",
                  url=sources.ad_url(by_id[d["id"]]),
                  images=sources.image_urls(det) or sources.image_urls(by_id[d["id"]]))
+        reg = today.isoformat()[:7] if d["condition"] == "New car" else d["registered"][:7]
+        d["warranty"], d["warranty_extra"] = warranty.both(d["make"], reg, d["km"], d["year"], det.get("description"), eq, today)
         exp = market.expected(d)
         gap = exp / d["price"] - 1
         suspicious = gap > 0.35

@@ -9,7 +9,7 @@ import hashlib, json, os, sys
 from datetime import date
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
-import sources, score, algeria
+import sources, score, algeria, warranty
 
 out_dir, state_file = Path(sys.argv[1]), Path(sys.argv[2])
 MAX_PRICE = int(sys.argv[3]) if len(sys.argv) > 3 else 1_500_000
@@ -66,6 +66,9 @@ for i in pick_ids:
              service_book=bool(det.get("service_book")),
              cz_car=(det.get("country_of_origin_cb") or {}).get("name") == "Česká republika",
              url=sources.ad_url(by_id[i]), images=sources.image_urls(det) or sources.image_urls(by_id[i]))
+    # Warranty runs from first registration; a new car's starts when you buy it.
+    reg = today.isoformat()[:7] if d["condition"] == "New car" else (by_id[i].get("in_operation_date") or "")[:7]
+    d["warranty"], d["warranty_extra"] = warranty.both(d["make"], reg, d["km"], d["year"], det.get("description"), eq, today)
     j = score.judge(d, market, eq, drive)
     first = state[key(d)]
     published = d["published"]
