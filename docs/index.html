@@ -11,7 +11,7 @@
 <link rel="preload" href="fonts/source-serif-4.woff2" as="font" type="font/woff2" crossorigin>
 <title>Cars</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=41797090000">
+<link rel="stylesheet" href="style.css?v=51797180000">
 <script>try{const t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch{}</script>
 </head>
 <body>
@@ -100,6 +100,7 @@
 <li><b>No weapons makers (Claude top 10 only):</b> brands whose carmaker or parent group makes weapons or military equipment are left out. <span id="weap"></span></li>
 <li><b>mobile.de lists:</b> built only from your own mobile.de search-alert emails (mobile.de doesn't allow robots on its site). Every Monday a task reads the last 4 weeks of alerts in your Outlook. The emails carry price, km, power, fuel and first registration, but no photos, equipment or seat count, so the wish-list part is set to an average, the photo is a similar car from Sauto, and you should check it's a 7-seater. Price vs market compares each car with the other mobile.de alerts. Prices are in euros with crowns next to them at today's ECB rate. Import costs (transport, Czech registration fee) are not included.</li>
 <li><b>Algeria list:</b> its own value score: price vs market (35), reliability (25), how easy parts and garages are in Algeria (15, Claude's judgment: Dacia, Renault, Hyundai, Kia, Toyota, Peugeot and Suzuki easiest), driver aids (15), age and km (10). Compact SUVs only (Duster, Tucson, Sportage, Karoq, Qashqai size), under 60,000 km.</li>
+<li><b>Warranty boxes:</b> the left box is the brand's standard new-car warranty in Czechia (checked December 2026), counted from first registration, with the time and km left. It moves to a new owner with the car, but usually needs the service book stamped on time. The right box is extra cover the seller writes about in the ad (dealer warranty, an extended or approved-used programme, or one you can buy); "Brand option" is what the maker offers on top. Kia 7 years / 150,000 km, Chery and MG 7 / 150,000, Mazda 6 / 150,000 from 2024, Hyundai 5 years any km, Renault 5 / 100,000, Toyota and Lexus 3 / 100,000 (up to 10 years free with dealer service), Volvo, BMW, Mercedes, VW, Škoda, Audi, Peugeot and Ford 2 years any km.</li>
 <li><b>Engine warnings:</b> Peugeot, Citroën, Opel and other Stellantis cars with the 1.2 PureTech petrol up to 2023 drop to reliability 2/10 (wet timing belt that wears early and can wreck the engine). 2024 cars with the new chain engine lose a point (camshaft gear screws fixed from February 2024). Their diesels and newer hybrids keep the brand score.</li>
 <li><b>Limits:</b> under the price cap, built <span id="lim-year"></span> or later, under <span id="lim-km"></span> km, really 7 seats, no crashed cars. At most 2 cars per brand in each top 10.</li>
 <li><b>New:</b> listed in the last 7 days or first seen this week.</li>
@@ -160,6 +161,25 @@ const noise = r => {
     el('div', {class: 'nbar', role: 'img', 'aria-label': r.noise_db + ' decibels'}, fill),
     r.noise_note ? el('span', {class: 'noise-note'}, r.noise_note.charAt(0).toUpperCase() + r.noise_note.slice(1)) : null);
 };
+// Warranty: the brand's standard warranty and what is left, plus extra cover the ad offers.
+const span = m => { const y = Math.floor(m / 12), mo = m % 12; return [y ? y + (y === 1 ? ' yr' : ' yrs') : '', mo ? mo + ' mo' : ''].filter(Boolean).join(' ') || 'under a month'; };
+const warrantyBoxes = r => {
+  const w = r.warranty; if (!w) return null;
+  const on = w.months_left > 0, b = el('div', {class: 'wbar'}), f = el('i'); f.style.width = Math.round(w.share_left * 100) + '%'; b.append(f);
+  const kmLeft = w.km_left != null && on ? ' · ' + num(w.km_left) + ' km left' : '';
+  const fac = el('div', {class: 'wbox ' + (on ? 'w-on' : 'w-off')},
+    el('span', {class: 'wlab'}, 'Factory warranty'),
+    el('b', {class: 'wval'}, on ? span(w.months_left) + ' left' : 'Expired'),
+    on ? b : null,
+    el('span', {class: 'wsub'}, r.make + ': ' + w.years + ' years' + (w.km ? ' / ' + num(w.km) + ' km' : ', any km') + (on ? ', to ' + w.until + kmLeft : ', ended ' + w.until)));
+  const ex = r.warranty_extra || [];
+  const xtra = el('div', {class: 'wbox w-x'},
+    el('span', {class: 'wlab'}, 'Extra warranty'),
+    ex.length ? el('ul', {class: 'wlist'}, ...ex.map(o => el('li', {}, el('span', {class: 'wtag ' + (o.included ? 'w-inc' : 'w-buy')}, o.included ? 'Included' : 'To buy'), ' ', o.text)))
+      : el('b', {class: 'wval wnone'}, r.mobile ? 'Not in the alert email' : 'None in the ad'),
+    w.ext ? el('span', {class: 'wsub'}, 'Brand option: ' + w.ext) : null);
+  return el('div', {class: 'warranty'}, fac, xtra);
+};
 let BOTH = new Set();
 const tile = r => el('article', {class: 'item' + (BOTH.has(r.id) ? ' both' : '')},
   photos(r),
@@ -172,6 +192,7 @@ const tile = r => el('article', {class: 'item' + (BOTH.has(r.id) ? ' both' : '')
       r.drive ? el('span', {class: 'pill'}, r.drive) : null, r.alg ? el('span', {class: 'pill'}, 'Service in Algeria ' + r.service + '/3') : null, el('span', {class: 'pill'}, 'Reliability ' + r.reliability + '/10'),
       r.cz_car ? el('span', {class: 'pill'}, 'Czech car') : null, r.service_book ? el('span', {class: 'pill'}, 'Service book') : null),
     r.alg ? el('p', {class: 'sub2'}, 'Turns 3 in about ' + r.months_left + ' months: it must clear Algerian customs before then.') : noise(r),
+    warrantyBoxes(r),
     el('p', {class: 'why'}, r.why),
     wishes(r)));
 const moreRow = r => el('tr', {},
