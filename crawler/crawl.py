@@ -68,7 +68,7 @@ for i in pick_ids:
              url=sources.ad_url(by_id[i]), images=sources.image_urls(det) or sources.image_urls(by_id[i]))
     # Warranty runs from first registration; a new car's starts when you buy it.
     reg = today.isoformat()[:7] if d["condition"] == "New car" else (by_id[i].get("in_operation_date") or "")[:7]
-    d["warranty"], d["warranty_extra"] = warranty.both(d["make"], reg, d["km"], d["year"], det.get("description"), eq, today)
+    d["warranty"], d["warranty_extra"] = warranty.both(d["make"], reg, d["km"], d["year"], det.get("description"), eq, today, d["fuel"])
     j = score.judge(d, market, eq, drive)
     first = state[key(d)]
     published = d["published"]

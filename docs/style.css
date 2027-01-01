@@ -178,4 +178,7 @@ th{text-align:left;font:600 11px/1 var(--sans);letter-spacing:.1em;text-transfor
 .wtag{display:inline-block;font:600 10.5px/1 var(--sans);padding:4px 7px;border-radius:99px;vertical-align:1px}
 .w-inc{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
 .w-buy{background:color-mix(in srgb,var(--acc) 20%,transparent);color:var(--acc)}
+.wmore{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;line-height:1.4;color:var(--mut);padding:0 2px}
+.wmore b{color:var(--ink);font-weight:600}
+.wsrc a{color:var(--acc)}
 @media (max-width:360px){.warranty{grid-template-columns:1fr}}
