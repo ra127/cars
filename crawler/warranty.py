@@ -19,18 +19,18 @@ STANDARD = {
     "Kia": (7, 150_000, "", "https://www.kia.com/cz/servis/zaruky-navody/kia-7-year-warranty/"),
     "Hyundai": (5, None, "", "https://www.hyundai.com/cz/servis-a-prislusenstvi/servis/proc-servis-hyundai/zaruka.html"),
     "Genesis": (5, None, "", ""),
-    "Chery": (7, 150_000, "", ""), "MG": (7, 150_000, "", ""), "Jaecoo": (7, 150_000, "", ""), "Omoda": (7, 150_000, "", ""),
+    "Chery": (7, 150_000, "", "https://www.autohled.cz/magazin/chery-tiggo-8-recenze-2026-sedm-mist-za-cenu-peti-ale-s-kompromisy-v-rizeni/11190"), "MG": (7, 150_000, "", ""), "Jaecoo": (7, 150_000, "", ""), "Omoda": (7, 150_000, "", ""),
     "BYD": (6, 150_000, "", ""), "Tesla": (4, 80_000, "", ""), "BAIC": (5, 100_000, "", ""),
     "Renault": (5, 100_000, "cover can be raised to 150,000 km for a fee", "https://cdn.group.renault.com/ren/cz/pdf/pricelists/arkana-cenik.pdf.asset.pdf/40b5a74d7b.pdf"),
     "Dacia": (3, 100_000, "Dacia service contracts up to 5 years can be bought", SKRBLIK),
     "Mitsubishi": (5, 100_000, "up to 8 years / 160,000 km if serviced at Mitsubishi dealers",
                    "https://www.auto.cz/mitsubishi-v-cesku-zlevnuje-o-vice-nez-200-tisic-navic-mate-klid-az-na-8-let-161276"),
-    "Nissan": (3, 100_000, "Nissan 5★ extended warranty can be bought", SKRBLIK), "Honda": (3, 100_000, "", SKRBLIK),
+    "Nissan": (3, 100_000, "extension up to 10 years / 150,000 km can be bought", "https://www.autobond.cz/wp-content/uploads/2020/09/NEW_X-TRAIL_CZ.pdf"), "Honda": (3, 100_000, "", SKRBLIK),
     "Suzuki": (3, 100_000, "", ""), "Subaru": (3, 100_000, "", ""),
     "Land Rover": (3, None, "extended warranty can be bought", ""), "Jaguar": (3, None, "extended warranty can be bought", ""),
     "Volvo": (2, None, "extension to 5 years / 200,000 km can be bought (new Volvos are often sold with it included)",
               "https://www.volvocars.com/cz/l/zaruka/prodlouzena-nove-vozy/"),
-    "BMW": (2, None, "BMW Repair Inclusive up to 6 years can be bought", SKRBLIK),
+    "BMW": (2, None, "BMW Repair Inclusive up to 6 years / 200,000 km can be bought with a new car", "https://www.bmw.cz/content/dam/bmw/marketCZ/bmw_cz/all-models/ceniky-2023/pricelist_062023/G05_F95_0823_CZ_online.pdf"),
     "Mercedes-Benz": (2, None, "extension of 1 to 3 years can be bought", SKRBLIK),
     "Audi": (2, None, "extension up to 5 years / 150,000 km can be bought", SKRBLIK),
     "Volkswagen": (2, None, "extension up to 5 years / 150,000 km can be bought", SKRBLIK),
@@ -50,7 +50,7 @@ RUST = {"Toyota": 12, "Lexus": 12, "Hyundai": 12, "Mitsubishi": 12, "Mazda": 12,
 BATTERY = {
     "Toyota": (5, 100_000, "up to 10 years / 1,000,000 km with a yearly check at a Toyota dealer (Battery Care)"),
     "Lexus": (5, 100_000, "hybrid parts and battery"),
-    "Hyundai": (8, 160_000, ""), "Mitsubishi": (8, 160_000, ""), "Volvo": (8, 160_000, "plug-in hybrids"),
+    "Hyundai": (8, 160_000, ""), "Chery": (8, None, "plug-in hybrids"), "Mitsubishi": (8, 160_000, ""), "Volvo": (8, 160_000, "plug-in hybrids"),
 }
 
 
@@ -86,7 +86,7 @@ def factory(make, registered, km, year, today=None, fuel=""):
     bat = battery(make, fuel)
     return {"years": yrs, "km": kms, "from": start.strftime("%m/%Y"), "until": f"{end_m % 12 + 1:02d}/{start.year + end_m // 12}",
             "months_left": left, "km_left": km_left, "share_left": round(left / (yrs * 12), 3), "ext": ext,
-            "rust": f"{rust} years, to {until(rust)}" if rust else "", "battery": (f"{bat[0]} years / {bat[1]:,} km, to {until(bat[0])}" + (f"; {bat[2]}" if bat[2] else "")) if bat else "", "src": src, "src_name": src.split("/")[2].removeprefix("www.").removeprefix("cdn.group.") if src else ""}
+            "rust": f"{rust} years, to {until(rust)}" if rust else "", "battery": (f"{bat[0]} years" + (f" / {bat[1]:,} km" if bat[1] else "") + f", to {until(bat[0])}" + (f"; {bat[2]}" if bat[2] else "")) if bat else ""}
 
 
 PROGRAMS = [("bmw premium selection", "BMW Premium Selection"), ("das weltauto", "Das WeltAuto"), ("škoda plus", "Škoda Plus"),
