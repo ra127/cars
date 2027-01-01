@@ -127,7 +127,7 @@ def run(max_price, today, state, key, baseline, known):
                  url=sources.ad_url(by_id[d["id"]]),
                  images=sources.image_urls(det) or sources.image_urls(by_id[d["id"]]))
         reg = today.isoformat()[:7] if d["condition"] == "New car" else d["registered"][:7]
-        d["warranty"], d["warranty_extra"] = warranty.both(d["make"], reg, d["km"], d["year"], det.get("description"), eq, today)
+        d["warranty"], d["warranty_extra"] = warranty.both(d["make"], reg, d["km"], d["year"], det.get("description"), eq, today, d.get("fuel", ""))
         exp = market.expected(d)
         gap = exp / d["price"] - 1
         suspicious = gap > 0.35

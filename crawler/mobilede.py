@@ -87,7 +87,7 @@ for d in cands:
            ["Priced about right next to the other mobile.de alerts for this model"])
     if j["suspicious"]:
         why = [f"Priced {pct}% under similar alerts, which is unusually low: check for damage or a finance-only price"]
-    d["warranty"] = warranty.factory(d["make"], f"{d['year']}-{d['month']:02d}", d["km"], d["year"], today)
+    d["warranty"] = warranty.factory(d["make"], f"{d['year']}-{d['month']:02d}", d["km"], d["year"], today, d["fuel"])
     d["warranty_extra"] = []
     d.update(j, title=t, subtitle=", ".join(b for b in bits if b) + (" · " + d["trim"] if d["trim"] else ""),
              why="; ".join(why)[0].upper() + "; ".join(why)[1:] + ".", first_seen=d["published"],

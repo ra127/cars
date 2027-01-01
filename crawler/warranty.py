@@ -1,64 +1,92 @@
 """Warranty facts for each car tile.
 
 factory(): the brand's standard new-car warranty in Czechia and how much of it is left, counted
-from first registration. Checked December 2026 (brand sites; skrblik.cz 2026 comparison).
+from first registration. Checked 1 January 2027 (brand sites; skrblik.cz 2026 comparison).
 extra(): extra warranty the seller mentions in the ad text (extended, dealer or approved-used
 programmes, or one you can buy), turned into a short English line.
 """
 import re
 from datetime import date
 
-# make: (years, km limit or None for unlimited, extension you can get or buy)
+SKRBLIK = "https://www.skrblik.cz/auto/nakup-noveho-auta/zaruka-na-nove-auto"
+# make: (years, km limit or None for unlimited, extension you can get or buy, source URL)
+# Checked 1 January 2027 against each maker's Czech price lists / warranty pages where they state it,
+# otherwise the skrblik.cz 2026 comparison of Czech new-car warranties.
 STANDARD = {
-    "Toyota": (3, 100_000, "free Toyota Relax extension up to 10 years / 200,000 km with yearly Toyota dealer service"),
-    "Lexus": (3, 100_000, "free Lexus Relax extension up to 10 years / 200,000 km with yearly Lexus dealer service"),
-    "Mazda": (3, 100_000, "extended warranty can be bought from Mazda dealers"),  # 6 years / 150,000 km from 2024, see below
-    "Kia": (7, 150_000, ""), "Hyundai": (5, None, ""), "Genesis": (5, None, ""),
-    "Chery": (7, 150_000, ""), "MG": (7, 150_000, ""), "Jaecoo": (7, 150_000, ""), "Omoda": (7, 150_000, ""),
-    "BYD": (6, 150_000, ""), "Tesla": (4, 80_000, ""), "BAIC": (5, 100_000, ""),
-    "Renault": (5, 100_000, ""), "Dacia": (3, 100_000, "extension to 7 years / 150,000 km with Dacia dealer service"),
-    "Mitsubishi": (5, 100_000, "extension up to 8 years / 160,000 km with Mitsubishi dealer service"),
-    "Nissan": (3, 100_000, "Nissan 5★ extended warranty can be bought"), "Honda": (3, 100_000, ""),
-    "Suzuki": (3, 100_000, "extension up to 10 years with Suzuki dealer service"), "Subaru": (3, 100_000, ""),
-    "Land Rover": (3, None, "extended warranty can be bought"), "Jaguar": (3, None, "extended warranty can be bought"),
-    "Volvo": (2, None, "extended warranty can be bought from Volvo dealers"),
-    "BMW": (2, None, "BMW Repair Inclusive up to 6 years can be bought"),
-    "Mercedes-Benz": (2, None, "Mercedes warranty extension of 1 to 3 years can be bought"),
-    "Audi": (2, None, "extension up to 5 years / 150,000 km can be bought"),
-    "Volkswagen": (2, None, "extension up to 5 years / 150,000 km can be bought"),
-    "Škoda": (2, None, "extension up to 5 years / 200,000 km can be bought"),
-    "Seat": (2, None, "extension up to 5 years / 100,000 km can be bought"),
-    "Cupra": (2, None, "extension up to 5 years / 100,000 km can be bought"),
-    "Ford": (2, None, "Ford Protect up to 8 years can be bought"),
-    "Peugeot": (2, None, "extension up to 8 years / 160,000 km with Peugeot dealer service"),
-    "Citroën": (2, None, "extension up to 8 years / 200,000 km with Citroën dealer service"),
-    "Opel": (2, None, "extension up to 5 years / 200,000 km can be bought"),
-    "DS": (2, None, ""), "Fiat": (2, None, ""), "Jeep": (2, None, ""), "Alfa Romeo": (2, None, ""),
+    "Toyota": (3, 100_000, "Toyota Extracare +2 years / 160,000 km can be bought", "https://pdf.sites.toyota.cz/cenik_corolla_ts_2026.pdf"),
+    "Lexus": (3, 100_000, "Lexus extended warranty can be bought", "https://www.lexus.cz/new-cars/nx/reliability-and-warranty"),
+    "Mazda": (3, 100_000, "", "https://fdrive.cz/clanky/mazda-vytahla-silny-trumf-v-cele-evrope-zdvojnasobila-zaruku-9733"),  # 6 / 150,000 from Sept 2022, see below
+    "Kia": (7, 150_000, "", "https://www.kia.com/cz/servis/zaruky-navody/kia-7-year-warranty/"),
+    "Hyundai": (5, None, "", "https://www.hyundai.com/cz/servis-a-prislusenstvi/servis/proc-servis-hyundai/zaruka.html"),
+    "Genesis": (5, None, "", ""),
+    "Chery": (7, 150_000, "", ""), "MG": (7, 150_000, "", ""), "Jaecoo": (7, 150_000, "", ""), "Omoda": (7, 150_000, "", ""),
+    "BYD": (6, 150_000, "", ""), "Tesla": (4, 80_000, "", ""), "BAIC": (5, 100_000, "", ""),
+    "Renault": (5, 100_000, "cover can be raised to 150,000 km for a fee", "https://cdn.group.renault.com/ren/cz/pdf/pricelists/arkana-cenik.pdf.asset.pdf/40b5a74d7b.pdf"),
+    "Dacia": (3, 100_000, "Dacia service contracts up to 5 years can be bought", SKRBLIK),
+    "Mitsubishi": (5, 100_000, "up to 8 years / 160,000 km if serviced at Mitsubishi dealers",
+                   "https://www.auto.cz/mitsubishi-v-cesku-zlevnuje-o-vice-nez-200-tisic-navic-mate-klid-az-na-8-let-161276"),
+    "Nissan": (3, 100_000, "Nissan 5★ extended warranty can be bought", SKRBLIK), "Honda": (3, 100_000, "", SKRBLIK),
+    "Suzuki": (3, 100_000, "", ""), "Subaru": (3, 100_000, "", ""),
+    "Land Rover": (3, None, "extended warranty can be bought", ""), "Jaguar": (3, None, "extended warranty can be bought", ""),
+    "Volvo": (2, None, "extension to 5 years / 200,000 km can be bought (new Volvos are often sold with it included)",
+              "https://www.volvocars.com/cz/l/zaruka/prodlouzena-nove-vozy/"),
+    "BMW": (2, None, "BMW Repair Inclusive up to 6 years can be bought", SKRBLIK),
+    "Mercedes-Benz": (2, None, "extension of 1 to 3 years can be bought", SKRBLIK),
+    "Audi": (2, None, "extension up to 5 years / 150,000 km can be bought", SKRBLIK),
+    "Volkswagen": (2, None, "extension up to 5 years / 150,000 km can be bought", SKRBLIK),
+    "Škoda": (2, None, "extension up to 5 years / 200,000 km can be bought", SKRBLIK),
+    "Seat": (2, None, "extension up to 5 years / 100,000 km can be bought", SKRBLIK),
+    "Cupra": (2, None, "extension up to 5 years / 100,000 km can be bought", SKRBLIK),
+    "Ford": (2, None, "Ford Protect up to 8 years can be bought", SKRBLIK),
+    "Peugeot": (2, None, "extended warranty can be bought", SKRBLIK),
+    "Citroën": (2, None, "extended warranty can be bought", SKRBLIK),
+    "Opel": (2, None, "extension up to 5 years / 200,000 km can be bought", SKRBLIK),
+    "DS": (2, None, "", ""), "Fiat": (2, None, "", SKRBLIK), "Jeep": (2, None, "", ""), "Alfa Romeo": (2, None, "", SKRBLIK),
 }
+# Body rust-through (perforation) cover in years, where the maker's Czech terms or skrblik.cz state it.
+RUST = {"Toyota": 12, "Lexus": 12, "Hyundai": 12, "Mitsubishi": 12, "Mazda": 12, "Honda": 12, "Audi": 12, "BMW": 12,
+        "Mercedes-Benz": 12, "Škoda": 12, "Volkswagen": 12, "Peugeot": 12, "Fiat": 8, "Alfa Romeo": 8}
+# Hybrid / electric battery cover: (years, km, note).
+BATTERY = {
+    "Toyota": (5, 100_000, "up to 10 years / 1,000,000 km with a yearly check at a Toyota dealer (Battery Care)"),
+    "Lexus": (5, 100_000, "hybrid parts and battery"),
+    "Hyundai": (8, 160_000, ""), "Mitsubishi": (8, 160_000, ""), "Volvo": (8, 160_000, "plug-in hybrids"),
+}
+
+
+def battery(make, fuel):
+    """(years, km, note) of hybrid / EV battery cover, or None for petrol and diesel cars."""
+    if fuel not in ("Hybrid", "Electric", "Plug-in hybrid"):
+        return None
+    return BATTERY.get(make, (8, 160_000, "usual for plug-in hybrids and EVs, check the papers"))
 
 
 def months_between(a, b):
     return (b.year - a.year) * 12 + b.month - a.month - (b.day < a.day)
 
 
-def factory(make, registered, km, year, today=None):
+def factory(make, registered, km, year, today=None, fuel=""):
     """registered: 'YYYY-MM-DD' or 'YYYY-MM' of first registration ('' = use Jan of the model year)."""
     today = today or date.today()
-    yrs, kms, ext = STANDARD.get(make, (2, None, ""))
-    if make == "Mazda" and year >= 2024:
-        yrs, kms = 6, 150_000  # Mazda's 6-year warranty for cars sold from 2024
+    yrs, kms, ext, src = STANDARD.get(make, (2, None, "", ""))
     try:
         start = date(int(registered[:4]), int(registered[5:7] or 1), 1) if registered else date(year, 1, 1)
     except ValueError:
         start = date(year, 1, 1)
+    if make == "Mazda" and start >= date(2022, 9, 1):
+        yrs, kms = 6, 150_000  # Mazda's 6 years / 150,000 km for cars sold from 1 September 2022
     used = max(0, months_between(start, today))
     left = max(0, yrs * 12 - used)
     km_left = None if kms is None else max(0, kms - (km or 0))
     if km_left == 0:
         left = 0
     end_m = start.month - 1 + yrs * 12
+    until = lambda n: f"{(start.month - 1 + n * 12) % 12 + 1:02d}/{start.year + (start.month - 1 + n * 12) // 12}"
+    rust = RUST.get(make)
+    bat = battery(make, fuel)
     return {"years": yrs, "km": kms, "from": start.strftime("%m/%Y"), "until": f"{end_m % 12 + 1:02d}/{start.year + end_m // 12}",
-            "months_left": left, "km_left": km_left, "share_left": round(left / (yrs * 12), 3), "ext": ext}
+            "months_left": left, "km_left": km_left, "share_left": round(left / (yrs * 12), 3), "ext": ext,
+            "rust": f"{rust} years, to {until(rust)}" if rust else "", "battery": (f"{bat[0]} years / {bat[1]:,} km, to {until(bat[0])}" + (f"; {bat[2]}" if bat[2] else "")) if bat else "", "src": src, "src_name": src.split("/")[2].removeprefix("www.").removeprefix("cdn.group.") if src else ""}
 
 
 PROGRAMS = [("bmw premium selection", "BMW Premium Selection"), ("das weltauto", "Das WeltAuto"), ("škoda plus", "Škoda Plus"),
@@ -134,9 +162,9 @@ def extra(text, eq=()):
     return offers
 
 
-def both(make, registered, km, year, text, eq=(), today=None):
+def both(make, registered, km, year, text, eq=(), today=None, fuel=""):
     """Factory box and extra box together; drops ad lines that only repeat the standard warranty."""
-    w = factory(make, registered, km, year, today)
+    w = factory(make, registered, km, year, today, fuel)
     std = re.compile(rf"^(?:Factory warranty|Warranty)(?:: {w['years']} years(?:, [\d,]+ km)?)?$")
     ex = [o for o in extra(text, eq) if not std.match(o["text"])]
     if w["months_left"] > 0:

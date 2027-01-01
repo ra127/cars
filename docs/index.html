@@ -11,7 +11,7 @@
 <link rel="preload" href="fonts/source-serif-4.woff2" as="font" type="font/woff2" crossorigin>
 <title>Cars</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=51797180000">
+<link rel="stylesheet" href="style.css?v=61797240000">
 <script>try{const t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch{}</script>
 </head>
 <body>
@@ -100,7 +100,7 @@
 <li><b>No weapons makers (Claude top 10 only):</b> brands whose carmaker or parent group makes weapons or military equipment are left out. <span id="weap"></span></li>
 <li><b>mobile.de lists:</b> built only from your own mobile.de search-alert emails (mobile.de doesn't allow robots on its site). Every Monday a task reads the last 4 weeks of alerts in your Outlook. The emails carry price, km, power, fuel and first registration, but no photos, equipment or seat count, so the wish-list part is set to an average, the photo is a similar car from Sauto, and you should check it's a 7-seater. Price vs market compares each car with the other mobile.de alerts. Prices are in euros with crowns next to them at today's ECB rate. Import costs (transport, Czech registration fee) are not included.</li>
 <li><b>Algeria list:</b> its own value score: price vs market (35), reliability (25), how easy parts and garages are in Algeria (15, Claude's judgment: Dacia, Renault, Hyundai, Kia, Toyota, Peugeot and Suzuki easiest), driver aids (15), age and km (10). Compact SUVs only (Duster, Tucson, Sportage, Karoq, Qashqai size), under 60,000 km.</li>
-<li><b>Warranty boxes:</b> the left box is the brand's standard new-car warranty in Czechia (checked December 2026), counted from first registration, with the time and km left. It moves to a new owner with the car, but usually needs the service book stamped on time. The right box is extra cover the seller writes about in the ad (dealer warranty, an extended or approved-used programme, or one you can buy); "Brand option" is what the maker offers on top. Kia 7 years / 150,000 km, Chery and MG 7 / 150,000, Mazda 6 / 150,000 from 2024, Hyundai 5 years any km, Renault 5 / 100,000, Toyota and Lexus 3 / 100,000 (up to 10 years free with dealer service), Volvo, BMW, Mercedes, VW, Škoda, Audi, Peugeot and Ford 2 years any km.</li>
+<li><b>Warranty boxes:</b> the left box is the brand's standard new-car warranty in Czechia (checked December 2026), counted from first registration, with the time and km left. It moves to a new owner with the car, but usually needs the service book stamped on time. The right box is extra cover the seller writes about in the ad (dealer warranty, an extended or approved-used programme, or one you can buy); "Brand option" is what the maker offers on top. Kia 7 years / 150,000 km, Chery and MG 7 / 150,000, Mazda 6 / 150,000 for cars sold from September 2022 (3 / 100,000 before), Hyundai 5 years any km, Renault 5 / 100,000, Mitsubishi 5 / 100,000, Toyota and Lexus 3 / 100,000, Dacia 3 / 100,000, Volvo, BMW, Mercedes, VW, Škoda, Audi, Peugeot and Ford 2 years any km. Under the boxes: the hybrid battery cover (Toyota 5 years / 100,000 km, up to 10 years with a yearly Battery Care check at a Toyota dealer; Hyundai, Mitsubishi and Volvo plug-ins 8 / 160,000) and body rust-through cover (12 years for most big brands), with a link to where each figure comes from. Checked 1 January 2027.</li>
 <li><b>Engine warnings:</b> Peugeot, Citroën, Opel and other Stellantis cars with the 1.2 PureTech petrol up to 2023 drop to reliability 2/10 (wet timing belt that wears early and can wreck the engine). 2024 cars with the new chain engine lose a point (camshaft gear screws fixed from February 2024). Their diesels and newer hybrids keep the brand score.</li>
 <li><b>Limits:</b> under the price cap, built <span id="lim-year"></span> or later, under <span id="lim-km"></span> km, really 7 seats, no crashed cars. At most 2 cars per brand in each top 10.</li>
 <li><b>New:</b> listed in the last 7 days or first seen this week.</li>
@@ -178,7 +178,10 @@ const warrantyBoxes = r => {
     ex.length ? el('ul', {class: 'wlist'}, ...ex.map(o => el('li', {}, el('span', {class: 'wtag ' + (o.included ? 'w-inc' : 'w-buy')}, o.included ? 'Included' : 'To buy'), ' ', o.text)))
       : el('b', {class: 'wval wnone'}, r.mobile ? 'Not in the alert email' : 'None in the ad'),
     w.ext ? el('span', {class: 'wsub'}, 'Brand option: ' + w.ext) : null);
-  return el('div', {class: 'warranty'}, fac, xtra);
+  const more = [w.battery ? ['Hybrid battery', w.battery] : null, w.rust ? ['Rust-through', w.rust] : null].filter(Boolean);
+  const src = w.src ? el('a', {href: w.src, target: '_blank', rel: 'noopener'}, w.src_name + ' ↗') : el('span', {}, 'brand typical, not confirmed');
+  const foot = el('div', {class: 'wmore'}, ...more.map(([k, v]) => el('span', {}, el('b', {}, k + ': '), v)), el('span', {class: 'wsrc'}, 'Source: ', src));
+  return el('div', {class: 'warranty'}, fac, xtra, foot);
 };
 let BOTH = new Set();
 const tile = r => el('article', {class: 'item' + (BOTH.has(r.id) ? ' both' : '')},
